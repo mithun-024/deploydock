@@ -1,0 +1,18 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "StageOnly",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::deploydock-day1-123456789012/stage/*",
+      "Condition": {"StringEquals": {"s3:ResourceAccount": "123456789012", "aws:RequestedRegion": "us-east-1"}}
+    },
+    {
+      "Sid": "BuildLogStreamsOnly",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": "arn:aws:logs:us-east-1:123456789012:log-group:/aws/codebuild/deploydock-day1-123456789012:log-stream:*"
+    }
+  ]
+}

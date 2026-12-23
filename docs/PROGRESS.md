@@ -1,0 +1,42 @@
+# Day 1 · 2026-12-23
+
+Created the Terraform stack, trusted build script, SDK v3 CLI, edge router, standalone React/Vite fixture and local tests.
+
+Passed locally with Node 26.15.0 using cached fixture dependencies
+
+- TypeScript and Vite production build
+- Routing, traversal rejection, invalid build rejection, duplicate write protection and simulated A → B → A
+- In-memory integration using generated HTML, JS and CSS, nested navigation and missing asset checks
+- Shell and Node syntax checks
+
+## Resumed checkpoint
+
+AWS CLI 2.37.9 and Terraform 1.15.9 are installed. The deploydock profile is present. The owner reports authentication succeeded in their terminal. Workspace STS requests failed to connect before an AWS response. DNS also failed for GitHub, Terraform Registry and npm. No evidence of rejected credentials.
+
+- Platform repo is mithun-024/deploydock. Trusted source is mithun-024/deploydock-test-app. Neither HEAD could be resolved here. Verify the build mode and review commits before building.
+- Terraform fmt and providers passed. Four provider-independent tests passed against the real inputs and generated CodeBuild buildspec. Root init failed to download hashicorp/aws and root validate reported a missing provider. No plan, apply, public URL or cloud rollback yet.
+- Three release tests and the React/Vite integration passed again. Browser execution was previously blocked by loopback and Chromium sandbox restrictions.
+- Git initialization still fails because .git is read-only. No commits or pushes. The source archive is the portable checkpoint.
+
+Next run `sh scripts/preflight.sh` in a network-enabled terminal. Then review the Terraform plan, verify the first HTTPS deployment, repeat with a different commit, roll back and check anonymous S3 denial. Record evidence without credentials.
+
+## Day 1 IAM review
+
+The owner reports IAM user deploydock-dev. STS and Access Analyzer remain unreachable from this shell. Draft provisioning and build-boundary templates, a matching opt-in Terraform override and a non-mutating review script are in iam/ and scripts/. No grants, provisioning or active infrastructure changes were made. Policy was NOT validated — manual review required before attachment.
+
+AWS provider 6.75.0 is now installed. The sandbox blocks its Unix socket, so root validation is pending. Terraform formatting and configuration parsing with the override passed, along with four offline Terraform tests, three local IAM checks, three release tests, the fixture integration and shell syntax checks. See iam/README.md before planning.
+
+The owner's review script reached AWS and verified deploydock-dev. Both validation requests received AccessDeniedException for access-analyzer:ValidatePolicy. Added iam/validate-policy.json for administrator review, limited to that action in us-east-1. No policy was attached. Validation of the new draft from this workspace also failed to connect. Use an authorized reviewer profile or have an administrator review and grant the single action before retrying.
+
+Both account-specific policies in .local/iam-review.97sXTP passed Access Analyzer with zero findings in the owner’s terminal. Independently checked that the local findings files are empty and the rendered policies match the reviewed templates after account substitution. Administrator policy creation and attachment remain pending. No infrastructure provisioned.
+
+The owner confirms both managed policies exist and DeployDockDay1Provisioning is attached. Enabled infra/day1_override.tf for the new stack. Fresh STS and GitHub attempts still fail on workspace networking, and the provider cannot start its socket. No cloud permission verification or saved plan yet. Added scripts/bootstrap-repos.sh to publish allowlisted sources only to empty remotes and scripts/plan-day1.sh to create a private saved plan without apply. Both were attempted and stopped at connectivity checks. All local release, IAM, integration and offline Terraform checks passed. No commits were pushed or resources applied.
+
+## Network-enabled resume · 2026-12-23
+
+- AWS STS verified the named deploydock profile as IAM user deploydock-dev in us-east-1. Login cache refresh initially required execution outside the filesystem sandbox; subsequent planning succeeded.
+- Both GitHub repositories are reachable and have no refs. Publishing the standalone fixture stopped because HTTPS Git credentials are unavailable; GitHub CLI is not installed. The fixture commit ad57dc1 is prepared in .local/deploydock-test-app.Iq2vhQ. No push succeeded.
+- Terraform init, provider-backed validate and fmt passed with the locked AWS provider 6.75.0. Saved the private plan in .local/day1-plan.MPFI2T/day1.tfplan, with private review files alongside it. Reviewed summary: 11 creates, zero updates or deletions.
+- Plan includes a private S3 bucket and its policy, public-access block and staging lifecycle; CloudFront distribution, OAC and function; CodeBuild project; bounded build role and inline policy; and a seven-day log group. Confirmed us-east-1, HTTPS redirect, nonprivileged small build worker, ten-minute timeout, one concurrent build, and the trusted fixture repository in vite mode. Planning does not prove apply permissions or verify the account Free Plan and remaining credits.
+- Six local release/IAM tests, fixture integration, four provider-independent Terraform tests and shell syntax checks passed. Browser probe could not execute because Chromium is absent. These are local simulations, not CloudFront HTTPS evidence.
+- No apply, cloud builds, account upgrade or live release occurred. Next: authenticate GitHub, publish the prepared sources, resolve and review the public fixture SHA, then review costs, account plan, runtime/teardown permissions and the saved plan before any provisioning.

@@ -1,0 +1,215 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CreateSiteBucket",
+      "Effect": "Allow",
+      "Action": "s3:CreateBucket",
+      "Resource": "arn:aws:s3:::deploydock-day1-123456789012",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "us-east-1"
+        },
+        "Null": {
+          "s3:LocationConstraint": "true"
+        }
+      }
+    },
+    {
+      "Sid": "TagBucketOnCreation",
+      "Effect": "Allow",
+      "Action": "s3:TagResource",
+      "Resource": "arn:aws:s3:::deploydock-day1-123456789012",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "us-east-1",
+          "aws:RequestTag/Project": "DeployDock"
+        }
+      }
+    },
+    {
+      "Sid": "ConfigureSiteAndRefreshBucketMetadata",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:GetBucketLocation",
+        "s3:GetBucketAcl",
+        "s3:GetBucketCORS",
+        "s3:GetBucketWebsite",
+        "s3:GetBucketVersioning",
+        "s3:GetAccelerateConfiguration",
+        "s3:GetBucketRequestPayment",
+        "s3:GetBucketLogging",
+        "s3:GetReplicationConfiguration",
+        "s3:GetEncryptionConfiguration",
+        "s3:GetBucketObjectLockConfiguration",
+        "s3:GetBucketTagging",
+        "s3:PutBucketTagging",
+        "s3:GetBucketPublicAccessBlock",
+        "s3:PutBucketPublicAccessBlock",
+        "s3:GetLifecycleConfiguration",
+        "s3:PutLifecycleConfiguration",
+        "s3:GetBucketPolicy",
+        "s3:PutBucketPolicy"
+      ],
+      "Resource": "arn:aws:s3:::deploydock-day1-123456789012",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "us-east-1",
+          "s3:ResourceAccount": "123456789012"
+        }
+      }
+    },
+    {
+      "Sid": "BoundedBuildRole",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole",
+        "iam:PutRolePolicy"
+      ],
+      "Resource": "arn:aws:iam::123456789012:role/deploydock-day1-123456789012",
+      "Condition": {
+        "ArnEquals": {
+          "iam:PermissionsBoundary": "arn:aws:iam::123456789012:policy/DeployDockDay1BuildBoundary"
+        }
+      }
+    },
+    {
+      "Sid": "ReadAndTagBuildRole",
+      "Effect": "Allow",
+      "Action": [
+        "iam:GetRole",
+        "iam:GetRolePolicy",
+        "iam:ListRolePolicies",
+        "iam:ListAttachedRolePolicies",
+        "iam:TagRole"
+      ],
+      "Resource": "arn:aws:iam::123456789012:role/deploydock-day1-123456789012"
+    },
+    {
+      "Sid": "PassOnlyToCodeBuild",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::123456789012:role/deploydock-day1-123456789012",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "codebuild.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "ProvisionBuildProject",
+      "Effect": "Allow",
+      "Action": [
+        "codebuild:CreateProject",
+        "codebuild:BatchGetProjects"
+      ],
+      "Resource": "arn:aws:codebuild:us-east-1:123456789012:project/deploydock-day1-123456789012"
+    },
+    {
+      "Sid": "DiscoverLogGroup",
+      "Effect": "Allow",
+      "Action": "logs:DescribeLogGroups",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "us-east-1"
+        }
+      }
+    },
+    {
+      "Sid": "ProvisionBuildLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:PutRetentionPolicy",
+        "logs:TagResource",
+        "logs:ListTagsForResource"
+      ],
+      "Resource": [
+        "arn:aws:logs:us-east-1:123456789012:log-group:/aws/codebuild/deploydock-day1-123456789012",
+        "arn:aws:logs:us-east-1:123456789012:log-group:/aws/codebuild/deploydock-day1-123456789012:*"
+      ]
+    },
+    {
+      "Sid": "CloudFrontCreationAndCacheLookup",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:CreateOriginAccessControl",
+        "cloudfront:ListCachePolicies"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "CreateTaggedCloudFrontResources",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:CreateDistribution",
+        "cloudfront:CreateFunction"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "DeployDock"
+        }
+      }
+    },
+    {
+      "Sid": "TagCloudFrontResources",
+      "Effect": "Allow",
+      "Action": "cloudfront:TagResource",
+      "Resource": [
+        "arn:aws:cloudfront::123456789012:distribution/*",
+        "arn:aws:cloudfront::123456789012:function/deploydock-day1-123456789012"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "DeployDock"
+        },
+        "ForAllValues:StringEquals": {
+          "aws:TagKeys": [
+            "Project"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "ReadTaggedDistribution",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:GetDistribution",
+        "cloudfront:GetDistributionConfig",
+        "cloudfront:ListTagsForResource"
+      ],
+      "Resource": "arn:aws:cloudfront::123456789012:distribution/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "DeployDock"
+        }
+      }
+    },
+    {
+      "Sid": "InitialRouter",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:DescribeFunction",
+        "cloudfront:GetFunction",
+        "cloudfront:PublishFunction",
+        "cloudfront:ListTagsForResource"
+      ],
+      "Resource": "arn:aws:cloudfront::123456789012:function/deploydock-day1-123456789012"
+    },
+    {
+      "Sid": "ReadOriginAccessControl",
+      "Effect": "Allow",
+      "Action": "cloudfront:GetOriginAccessControl",
+      "Resource": "arn:aws:cloudfront::123456789012:origin-access-control/*"
+    },
+    {
+      "Sid": "ReadCachePolicy",
+      "Effect": "Allow",
+      "Action": "cloudfront:GetCachePolicy",
+      "Resource": "arn:aws:cloudfront::*:cache-policy/658327ea-f89d-4fab-a63d-7e88639e58f6"
+    }
+  ]
+}

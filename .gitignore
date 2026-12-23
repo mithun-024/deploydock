@@ -1,0 +1,14 @@
+.aws/
+.agents/
+.codex/
+.env*
+*.pem
+node_modules/
+dist/
+.terraform/
+*.tfstate*
+*.tfvars*
+*.tfplan
+.local/
+*.log
+deploydock-day1.tar.gz

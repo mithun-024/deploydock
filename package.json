@@ -1,0 +1,17 @@
+{
+  "name": "deploydock",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/releases.test.js && node tests/iam.test.js",
+    "dock": "node engine/cli.js",
+    "integration": "npm --prefix fixture run build && node tests/integration.js",
+    "probe": "npm --prefix fixture run build && node tests/browser.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cloudfront": "^3.800.0",
+    "@aws-sdk/client-codebuild": "^3.800.0",
+    "@aws-sdk/client-s3": "^3.800.0",
+    "@aws-sdk/client-sts": "^3.800.0"
+  }
+}
