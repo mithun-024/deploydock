@@ -12,3 +12,10 @@
 - The network-enabled Day 1 checkpoint saves the reviewed create-only plan privately without applying it. GitHub connectivity and write authentication are tracked separately: reachable empty repositories are not considered published. Account Free Plan, credits and runtime/teardown permissions remain pre-provisioning checks.
 
 - Both repositories are now public on main, with the standalone fixture pinned to ad57dc1b9130207a62043a2270db7e88facb4d8d for the first deployment. Preserve the platform npm lockfile. Do not infer runtime or teardown authority from successful STS or Terraform planning; resolve account-plan visibility and the deployment/cleanup identity before provisioning.
+
+- Runtime publishing belongs to the operator, never the CodeBuild role. Keep runtime and teardown grants separate. Require exact OAC deletion scope after AWS allocates its ID, with administrator cleanup support arranged before provisioning. Do not expand deploydock-dev with IAM policy-management privileges to bypass the observed CreatePolicy denial.
+
+- Preserve the partial Day 1 stack and state after AWS blocked CloudFront distribution creation pending account verification. Resume only after that restriction is resolved, using a newly reviewed plan against existing state. Never upgrade the account to bypass verification. No builds are needed until HTTPS infrastructure exists.
+
+- Serve the local React console and server-sent events from one loopback origin. Simulate the five stages for a pinned, owner-trusted fixture. Preserve the production engine, IAM and Terraform state. Display local release selection separately from cloud verification.
+- The console uses horizontal navigation, ruled project rows and a five-layer wireframe drawing. The design references were Siteinspire's typographic and grid collections and its Superlogical feature.

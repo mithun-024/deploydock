@@ -48,3 +48,23 @@ The owner confirms both managed policies exist and DeployDockDay1Provisioning is
 - Refreshed private plan: .local/day1-plan.ygddQo/day1.tfplan. Its managed-resource changes match the previously reviewed plan: 11 creates, no updates or deletions. No apply or cloud build was started.
 - AWS denied freetier:GetAccountPlanState and iam:SimulatePrincipalPolicy. The existing reviewed provisioning policy excludes runtime and teardown actions; no additional profile or grants have been verified. Requested owner confirmation of Free Plan/credits/alerts and a named non-root deployment/teardown profile before provisioning.
 - Local release/IAM and fixture integration tests passed again. Chromium remains unavailable; no CloudFront HTTPS or rollback evidence yet.
+
+## Deployment permissions prepared · 2026-12-23
+
+Owner confirmed the AWS Free Plan, available credits and the below-$25 development target. Custom budget is absent and Free Tier alert status is unverified. Runtime and teardown documents are in iam/; account-specific copies and Access Analyzer results are private in .local/day1-permissions. Both final documents returned zero findings. The teardown OAC ARN remains a placeholder pending AWS allocation, so the template is not ready for attachment.
+
+AWS denied creation of DeployDockDay1Deployment (iam:CreatePolicy) and budget reads (budgets:ViewBudget). No policy was created or attached, no apply or build ran, and no upgrade occurred. See iam/DEPLOYMENT-HANDOFF.md for administrator actions and the remaining alert-recipient requirement.
+
+## Partial AWS provisioning · 2026-12-23
+
+Owner confirmed DeployDockDay1Deployment attachment and a $25 monthly budget alert. Fresh plan .local/day1-plan.vjPL4V exactly matched the reviewed 11-create plan. Local release/IAM tests, fixture integration, shell syntax and Terraform fmt/validate passed. Public fixture HEAD remains ad57dc1b9130207a62043a2270db7e88facb4d8d.
+
+Applied the fresh saved plan with deploydock in us-east-1. Nine managed resources exist in private Terraform state: bucket, public-access block, staging lifecycle, OAC, router function, build role, inline role policy, log group and CodeBuild project. CloudFront distribution creation failed with HTTP 403: “Your account must be verified before you can add new CloudFront resources.” AWS directs the owner to Support. Request ID: 58258320-e105-4ab7-90c4-53829a1220b5. The distribution and dependent bucket policy were not created.
+
+No build started, no public HTTPS deployment or cloud rollback ran, and no paid-plan upgrade occurred. Preserve infra/terraform.tfstate and private logs. Do not reuse either pre-apply saved plan; after AWS verification, generate and review a fresh plan against the partial state.
+
+The account-specific teardown file .local/day1-permissions/teardown-day1.json now uses exact OAC ID EDB6OC6ONLQFD and passed Access Analyzer with zero findings. No distribution ID exists yet; its teardown scope remains Project-tag constrained. Administrator attachment is still required for cleanup.
+
+## Phase 2 · Local product workspace
+
+Implemented the local release workflow, authenticated identity integration (optional), persistent simulation records, project dashboard and searchable streaming log inspector. TypeScript, Vite, existing release/IAM tests and fixture integration passed. Chromium exercised successful and failed runs, redeployment, persisted rollback, keyboard search and four viewport sizes. OAuth with a registered application is pending live verification. Next cloud checkpoint remains AWS Support verification, followed by a fresh plan against the nine existing resources and real HTTPS deployment testing.

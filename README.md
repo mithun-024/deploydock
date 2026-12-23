@@ -72,3 +72,13 @@ Stop builds and save anything needed first. Staging expires after two days. Publ
 With GitHub write access in a network-enabled terminal, run sh scripts/bootstrap-repos.sh. It runs local tests, creates isolated checkouts in .local, and publishes main only when the target repository has no refs. It includes only allowlisted project source files. Existing repositories are skipped.
 
 Then run sh scripts/plan-day1.sh. It uses the deploydock profile and the trusted test app, verifies Terraform, and saves a private binary plan plus JSON under .local. It prints resource actions and never applies. Share the action summary for review. Keep complete plan files private. The provisioning policy excludes build execution and teardown, so those permissions require separate review before the end-to-end deployment.
+
+## Phase 2 local workspace
+
+From the project root run `npm run dev` and open http://127.0.0.1:4173. The command installs the console's pinned dependencies, type-checks, builds and starts the loopback server. Node 22.12+ is required. Use the wordmark to visit the landing page. Import the trusted fixture from the project index, review its fixed Vite configuration, and deploy locally. A completed run offers redeploy and simulated failure. Open an earlier successful run to switch local production back to it.
+
+Projects and simulation history persist in .local/console/demo.json. Use one server per state directory. The backend serves compiled assets and server-sent events, never runs imported commands, and accepts only the reviewed public fixture and main branch. Environment configuration stores names only. Local usage derives from recorded runs. No AWS account access is required.
+
+GitHub identity is optional. Register a GitHub OAuth app with callback http://127.0.0.1:4173/auth/callback and supply GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET in the server environment. The callback exchanges the code server-side and issues an expiring local session. Sign-in identifies the visitor within this single-user demo. It grants no cloud permissions. Real multi-user isolation and cloud deployment integration remain future work.
+
+Run `npm run build` for TypeScript and Vite. Run `node app/qa/browser.mjs` after building for the Chromium workflow test. Set CHROME to a Chromium executable if Playwright's matching browser is unavailable. QA uses temporary state, captures screenshots under .local/phase2-shots, and exercises rollback without touching the user's projects.
