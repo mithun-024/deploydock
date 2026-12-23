@@ -2,7 +2,7 @@
 
 A personal deployment platform for trusted static sites and React/Vite projects. Day 1 implements the release engine and a Terraform stack for one public GitHub repository. The dashboard and GitHub automation are future milestones.
 
-**Status** — Local release tests and Terraform validation passed; a create-only plan is saved privately. GitHub publication awaits authentication. AWS deployment and live rollback are pending. See [progress](docs/PROGRESS.md).
+**Status** — Local release tests and Terraform validation passed; a create-only plan is saved privately. Both public GitHub repositories are published. AWS deployment awaits account-plan and runtime/teardown prerequisites; live rollback is pending. See [progress](docs/PROGRESS.md).
 
 ## Run locally
 

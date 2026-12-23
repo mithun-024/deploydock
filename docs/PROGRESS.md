@@ -40,3 +40,11 @@ The owner confirms both managed policies exist and DeployDockDay1Provisioning is
 - Plan includes a private S3 bucket and its policy, public-access block and staging lifecycle; CloudFront distribution, OAC and function; CodeBuild project; bounded build role and inline policy; and a seven-day log group. Confirmed us-east-1, HTTPS redirect, nonprivileged small build worker, ten-minute timeout, one concurrent build, and the trusted fixture repository in vite mode. Planning does not prove apply permissions or verify the account Free Plan and remaining credits.
 - Six local release/IAM tests, fixture integration, four provider-independent Terraform tests and shell syntax checks passed. Browser probe could not execute because Chromium is absent. These are local simulations, not CloudFront HTTPS evidence.
 - No apply, cloud builds, account upgrade or live release occurred. Next: authenticate GitHub, publish the prepared sources, resolve and review the public fixture SHA, then review costs, account plan, runtime/teardown permissions and the saved plan before any provisioning.
+
+## Repositories published · 2026-12-23
+
+- Published both public repositories on main using the existing authenticated GitHub account. Platform initial commit: 1a7209d0446279433df8159b9b69ed2d89fae83e. Standalone fixture: ad57dc1b9130207a62043a2270db7e88facb4d8d. Verified anonymous fixture HEAD and public visibility.
+- Full preflight passed: non-root AWS CLI STS, Terraform init/validate, four Terraform input tests, both remote HEADs, SDK dependency installation and SDK STS. Committed the generated platform npm lockfile for reproducible installs.
+- Refreshed private plan: .local/day1-plan.ygddQo/day1.tfplan. Its managed-resource changes match the previously reviewed plan: 11 creates, no updates or deletions. No apply or cloud build was started.
+- AWS denied freetier:GetAccountPlanState and iam:SimulatePrincipalPolicy. The existing reviewed provisioning policy excludes runtime and teardown actions; no additional profile or grants have been verified. Requested owner confirmation of Free Plan/credits/alerts and a named non-root deployment/teardown profile before provisioning.
+- Local release/IAM and fixture integration tests passed again. Chromium remains unavailable; no CloudFront HTTPS or rollback evidence yet.

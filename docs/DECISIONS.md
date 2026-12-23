@@ -10,3 +10,5 @@
 - Enabled the reviewed Day 1 name and boundary override after the owner confirmed the managed policies were created. Bootstrap empty repositories using isolated checkouts and explicit source allowlists. Preserve nonempty remotes. Save plans under ignored .local directories and summarize managed resource actions without exposing full plan JSON.
 
 - The network-enabled Day 1 checkpoint saves the reviewed create-only plan privately without applying it. GitHub connectivity and write authentication are tracked separately: reachable empty repositories are not considered published. Account Free Plan, credits and runtime/teardown permissions remain pre-provisioning checks.
+
+- Both repositories are now public on main, with the standalone fixture pinned to ad57dc1b9130207a62043a2270db7e88facb4d8d for the first deployment. Preserve the platform npm lockfile. Do not infer runtime or teardown authority from successful STS or Terraform planning; resolve account-plan visibility and the deployment/cleanup identity before provisioning.
