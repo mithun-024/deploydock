@@ -1,12 +1,19 @@
-import { Palette, Logs, Settings, Import, Compare } from "./components";
+import {
+  Palette,
+  Logs,
+  Settings,
+  Import,
+  Compare,
+  WorkspaceDialog,
+} from "./components";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { request, type State, type Run, type Project } from "./api";
 import { Signal } from "./Signal";
-import "@fontsource-variable/geist/index.css";
-import "@fontsource-variable/geist-mono/index.css";
-import "./style.css";
-import "./refinement.css";
+import "./reference.css";
+import "./console.css";
+import { Terrain } from "./Terrain";
+import { Icon, Mark } from "./ReferenceIcon";
 const stages = ["Source", "Build", "Validate", "Publish", "Live"],
   go = (path: string) => (location.hash = path);
 const date = (n: number) =>
@@ -18,8 +25,7 @@ const date = (n: number) =>
   });
 function Badge({ value }: { value: string }) {
   return (
-    <span className={"badge " + value}>
-      <i />
+    <span className={"status badge " + value + " " + value.toLowerCase()}>
       {value}
     </span>
   );
@@ -41,7 +47,11 @@ function App() {
     [palette, K] = useState(false),
     [term, U] = useState(""),
     [busy, B] = useState(false),
-    [step, F] = useState(2);
+    [step, F] = useState(2),
+    [paused, setPaused] = useState(
+      () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+    ),
+    [workspace, setWorkspace] = useState(false);
   useEffect(() => {
     const fn = () => {
       R(location.hash.slice(1) || "dashboard");
@@ -100,29 +110,124 @@ function App() {
     const id = await act({ op: "deploy", project: p.id, fail });
     if (id) go("run/" + id);
   };
+  const age = (start: number) => {
+    const minutes = Math.max(0, Math.floor((Date.now() - start) / 60000));
+    return minutes < 1
+      ? "Just now"
+      : minutes < 60
+        ? minutes + "m ago"
+        : minutes < 1440
+          ? Math.floor(minutes / 60) + "h ago"
+          : Math.floor(minutes / 1440) + "d ago";
+  };
   const history = (runs: Run[]) =>
     runs.length ? (
       <div className="history">
         {runs.map((r) => (
-          <button key={r.id} onClick={() => go("run/" + r.id)}>
-            <Badge value={r.status} />
-            <span>
-              {s?.projects.find((p) => p.id === r.project)?.name}
-              <small>{r.message}</small>
+          <button className="item" key={r.id} onClick={() => go("run/" + r.id)}>
+            <span className="name">
+              <strong>
+                {s?.projects.find((p) => p.id === r.project)?.name}
+              </strong>
+              <small>
+                <span className="mono">{r.commit.slice(0, 7)}</span> ·{" "}
+                {r.message}
+                {s?.projects.some((p) => p.live === r.id) ? " · Current" : ""}
+              </small>
             </span>
-            <code>{r.commit.slice(0, 7)}</code>
-            <small>
-              {r.end ? ((r.end - r.start) / 1000).toFixed(1) + "s · " : ""}
-              {date(r.start)}{" "}
-              {s?.projects.some((p) => p.live === r.id) && " · Current"}
-            </small>
-            <b>↗</b>
+            <Badge value={r.status} />
+            <span
+              className="sub time"
+              title={
+                date(r.start) +
+                (r.end
+                  ? " · " + ((r.end - r.start) / 1000).toFixed(1) + "s"
+                  : "")
+              }
+            >
+              {age(r.start)}
+            </span>
+            <Icon name="chev" />
           </button>
         ))}
       </div>
     ) : (
-      <div className="empty">No deployment runs yet.</div>
+      <p className="empty">Your first build will appear here.</p>
     );
+  const live = s?.runs.find(
+    (r) => r.status === "Ready" && s.projects.some((p) => p.live === r.id),
+  );
+  const liveProject = s?.projects.find((p) => p.id === live?.project);
+  const navItems = [
+    ["Overview", "dashboard"],
+    ["Projects", "projects"],
+    ["Deployments", "deployments"],
+    ["Usage", "usage"],
+  ];
+  const projects = s && (
+    <section className="section">
+      <div className="row spread secthead">
+        <h2>
+          Projects <span className="counter">{s.projects.length}</span>
+        </h2>
+        <div className="tools" role="group" aria-label="Project view">
+          <button
+            className={"plain " + (!grid ? "selected" : "")}
+            aria-label="List"
+            title="List view"
+            aria-pressed={!grid}
+            onClick={() => G(false)}
+          >
+            <Icon name="list" />
+          </button>
+          <button
+            className={"plain " + (grid ? "selected" : "")}
+            aria-label="Grid"
+            title="Grid view"
+            aria-pressed={grid}
+            onClick={() => G(true)}
+          >
+            <Icon name="grid" />
+          </button>
+        </div>
+      </div>
+      {page === "projects" && (
+        <input
+          aria-label="Search projects"
+          placeholder="Search projects…"
+          value={q}
+          onChange={(e) => Q(e.target.value)}
+        />
+      )}
+      <div className={grid ? "cards" : ""}>
+        {s.projects
+          .filter((p) => p.name.includes(q.toLowerCase()))
+          .map((p) => {
+            const r = s.runs.find((r) => r.project === p.id);
+            return (
+              <button className="item" key={p.id} onClick={() => project(p)}>
+                <Mark />
+                <span className="name">
+                  <strong>{p.name}</strong>
+                  <small>{s.repo}</small>
+                </span>
+                <span className="mono muted tim">main</span>
+                <Badge value={r?.status || "Idle"} />
+                <small className="tim">{r ? age(r.start) : "—"}</small>
+                <Icon name="chev" />
+              </button>
+            );
+          })}
+      </div>
+      {!s.projects.filter((p) => p.name.includes(q.toLowerCase())).length && (
+        <p className="empty">
+          {q
+            ? "No matching projects."
+            : "Import the trusted test repository to create your first project."}
+        </p>
+      )}
+    </section>
+  );
   function panel(p: Project) {
     const runs = s!.runs.filter((x) => x.project === p.id),
       live = runs.find((r) => r.id === p.live);
@@ -178,50 +283,52 @@ function App() {
   }
   return (
     <>
-      <header>
-        <button className="brand" onClick={() => go("landing")}>
-          <img src="/mark.svg" />
-          DeployDock
-        </button>
-        <span className="slash">/</span>
-        <select
-          aria-label="Workspace"
-          value={page === "landing" ? "landing" : "dashboard"}
-          onChange={(e) => go(e.target.value)}
-        >
-          <option value="dashboard">Local workspace</option>
-          <option value="landing">Launch page</option>
-        </select>
-        <nav className="toplinks" aria-label="Workspace navigation">
-          <button
-            aria-current={
-              ["dashboard", "import", "project", "run"].includes(page)
-                ? "page"
-                : undefined
-            }
-            onClick={() => go("dashboard")}
-          >
-            Projects
+      <div className="bar">
+        <header className="wrap">
+          <button className="brand plain" onClick={() => go("landing")}>
+            <img src="/mark.svg" alt="" />
+            DeployDock
           </button>
-          <button
-            aria-current={page === "usage" ? "page" : undefined}
-            onClick={() => go("usage")}
-          >
-            Usage
-          </button>
-        </nav>
-        <button
-          title="Search projects and commands (Ctrl or ⌘ + K)"
-          className="keys"
-          onClick={() => K(true)}
-        >
-          ⌕ Search workspace <kbd>⌘ K</kbd>
-        </button>
-      </header>
-      <main key={route}>
-        <div className="rail">
-          <span className="local">● Local demo</span>
-        </div>
+          <nav aria-label="Workspace navigation">
+            {navItems.map(([label, path]) => (
+              <button
+                key={path}
+                className={
+                  "plain " +
+                  (page === path ||
+                  (path === "projects" &&
+                    ["project", "import"].includes(page)) ||
+                  (path === "deployments" && page === "run")
+                    ? "active"
+                    : "")
+                }
+                onClick={() => go(path)}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+          <div className="push row">
+            <button
+              className="plain"
+              onClick={() => K(true)}
+              title="Search workspace"
+            >
+              <Icon name="search" />
+              <span className="searchlabel">Search</span>
+              <span className="key">Ctrl K</span>
+            </button>
+            <button
+              className="avatar"
+              aria-label="Workspace options"
+              onClick={() => setWorkspace(true)}
+            >
+              {auth.login ? String(auth.login).charAt(0).toUpperCase() : "L"}
+            </button>
+          </div>
+        </header>
+      </div>
+      <main className="wrap" key={route}>
         {err && (
           <aside role="alert">
             {err} <button onClick={() => E("")}>Dismiss</button>
@@ -367,155 +474,223 @@ function App() {
           </>
         ) : page === "usage" ? (
           <>
-            <h1>Workspace usage</h1>
-            {[
-              ["Local deployments", s.runs.length],
-              [
-                "Simulation time",
-                s.runs.reduce((n, r) => n + (r.end ? r.end - r.start : 0), 0) /
-                  60000 +
-                  " min",
-              ],
-              [
-                "Success rate",
-                s.runs.some((r) => r.end)
-                  ? Math.round(
-                      (100 *
-                        s.runs.filter((r) => r.status === "Ready").length) /
-                        s.runs.filter((r) => r.end).length,
-                    ) + "%"
-                  : "—",
-              ],
-              [
-                "AWS build minutes, storage and billing",
-                "Unavailable in local mode",
-              ],
-            ].map(([a, b]) => (
-              <div className="metric" key={a}>
-                {a}
-                <strong>{b}</strong>
+            <div className="row heading spread">
+              <div className="row">
+                <h1>Usage</h1>
+                <span className="tag">Local demo</span>
               </div>
-            ))}
+            </div>
+            <div className="solo">
+              <section className="panel stats">
+                <div className="row spread">
+                  <h2>Activity</h2>
+                  <span className="sub">Last 7 days</span>
+                </div>
+                {(() => {
+                  const recent = s.runs.filter(
+                    (r) => Date.now() - r.start < 604800000,
+                  );
+                  const finished = recent.filter((r) => r.end);
+                  const days = Array.from(
+                    { length: 7 },
+                    (_, i) =>
+                      recent.filter(
+                        (r) =>
+                          Math.floor((Date.now() - r.start) / 86400000) ===
+                          6 - i,
+                      ).length,
+                  );
+                  return (
+                    <>
+                      <div className="row spread">
+                        {[
+                          ["Local deployments", recent.length],
+                          [
+                            "Success rate",
+                            finished.length
+                              ? Math.round(
+                                  (100 *
+                                    finished.filter((r) => r.status === "Ready")
+                                      .length) /
+                                    finished.length,
+                                ) + "%"
+                              : "—",
+                          ],
+                          [
+                            "Simulation time",
+                            Math.round(
+                              finished.reduce(
+                                (n, r) => n + (r.end! - r.start),
+                                0,
+                              ) / 60000,
+                            ) + "m",
+                          ],
+                        ].map(([label, value]) => (
+                          <div key={label}>
+                            <span className="sub">{label}</span>
+                            <div className="big">{value}</div>
+                          </div>
+                        ))}
+                      </div>
+                      <div>
+                        <div className="chart">
+                          {days.map((n, i) => (
+                            <i
+                              key={i}
+                              title={n + " deployments"}
+                              style={{
+                                height:
+                                  Math.max(
+                                    2,
+                                    (n * 100) / Math.max(1, ...days),
+                                  ) + "%",
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <div className="days">
+                          {days.map((_, i) => (
+                            <span key={i}>
+                              {new Date(
+                                Date.now() - (6 - i) * 86400000,
+                              ).toLocaleDateString("en", { weekday: "short" })}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  );
+                })()}
+              </section>
+              <p className="usageNote">
+                Simulated activity across this workspace. AWS build minutes,
+                storage and billing are unavailable in local mode.
+              </p>
+            </div>
           </>
         ) : (
           <>
-            <div className="title">
-              <div>
-                <h1>Project overview</h1>
+            <div className="row heading spread">
+              <div className="row">
+                <h1>
+                  {page === "projects"
+                    ? "Projects"
+                    : page === "deployments"
+                      ? "Deployments"
+                      : "Overview"}
+                </h1>
+                <span className="tag">Local demo</span>
               </div>
-              <button className="primary" onClick={() => go("import")}>
-                ＋ Import repository
-              </button>
-            </div>
-            <div className="feature">
-              <div>
-                <small>
-                  <i className="square" /> Release channel
-                </small>
-                <h2>
-                  {s.projects.find((p) => p.live)?.name || "Your first release"}
-                </h2>
-                <p>
-                  {s.projects.some((p) => p.live)
-                    ? "Current local release · main"
-                    : "Import a repository to follow a commit through build, validation, and release."}
-                </p>
-                <button
-                  onClick={() =>
-                    s.projects.some((p) => p.live)
-                      ? go("run/" + s.projects.find((p) => p.live)!.live)
-                      : go("import")
-                  }
-                >
-                  {s.projects.some((p) => p.live)
-                    ? "Inspect release"
-                    : "Set up a project"}{" "}
-                  ↗
+              {page !== "deployments" && (
+                <button className="primary" onClick={() => go("import")}>
+                  <Icon name="plus" />
+                  Import repository
                 </button>
-              </div>
-              <Signal />
-            </div>
-            <section>
-              <div className="title">
-                <h2>
-                  Projects <sup>{s.projects.length}</sup>
-                </h2>
-                <div className="tools">
-                  <input
-                    placeholder="Search projects…"
-                    aria-label="Search projects"
-                    value={q}
-                    onChange={(e) => Q(e.target.value)}
-                  />
-                  <div
-                    className="segmented"
-                    role="group"
-                    aria-label="Project view"
-                  >
-                    {["List", "Grid"].map((view) => (
-                      <button
-                        key={view}
-                        title={view + " view"}
-                        aria-pressed={grid === (view === "Grid")}
-                        onClick={() => G(view === "Grid")}
-                      >
-                        {view}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <div className={grid ? "grid" : "list"}>
-                {s.projects
-                  .filter((p) => p.name.includes(q.toLowerCase()))
-                  .map((p) => {
-                    const r = s.runs.find((r) => r.project === p.id);
-                    return (
-                      <button
-                        key={p.id}
-                        className="row"
-                        onClick={() => project(p)}
-                      >
-                        <img
-                          className="projectPreview"
-                          src="/fixture-preview.jpg"
-                          alt="Local preview of the reviewed test site"
-                        />
-                        <span>
-                          <strong>{p.name}</strong>
-                          <small>main · {s.commit.slice(0, 7)}</small>
-                        </span>
-                        <Badge value={r?.status || "Idle"} />
-                        <small>{r ? date(r.start) : "No deployments"}</small>
-                        <b>↗</b>
-                      </button>
-                    );
-                  })}
-              </div>
-              {!s.projects.filter((p) => p.name.includes(q.toLowerCase()))
-                .length && (
-                <div className="empty">
-                  {q
-                    ? "No matching projects."
-                    : "Import the trusted test repository to create your first project."}
-                </div>
               )}
-            </section>
-            <section>
-              <div className="title">
-                <h2>Recent deployments</h2>
-                <button onClick={() => go("usage")}>View usage ↗</button>
-              </div>
-              {history(s.runs.slice(0, 5))}
-            </section>
+            </div>
+            {page === "projects" ? (
+              projects
+            ) : page === "deployments" ? (
+              <section className="section">
+                <div className="secthead row">
+                  <h2>Deployment history</h2>
+                </div>
+                {history(s.runs)}
+              </section>
+            ) : (
+              <>
+                <div className="top">
+                  <section className="panel hero">
+                    <Terrain paused={paused} />
+                    <div>
+                      <div className="row">
+                        <span className="over">
+                          {live ? "Latest release" : "Local workspace"}
+                        </span>
+                        {live && <Badge value={live.status} />}
+                      </div>
+                      <h2>
+                        {liveProject?.name || "Deploy your first project"}
+                      </h2>
+                      <p>
+                        {live?.message ||
+                          "Try a simulated deployment from import through rollback."}
+                      </p>
+                      {live && (
+                        <div className="row mono releaseMeta">
+                          <Icon name="branch" />
+                          {live.branch} · {live.commit.slice(0, 7)} ·{" "}
+                          {age(live.start)}
+                        </div>
+                      )}
+                    </div>
+                    <div className="row">
+                      {live && liveProject ? (
+                        <>
+                          <button
+                            className="primary"
+                            onClick={() => go("run/" + live.id)}
+                          >
+                            <Icon name="logs" />
+                            View deployment
+                          </button>
+                          <button
+                            disabled={busy}
+                            onClick={() => deploy(liveProject)}
+                          >
+                            <Icon name="redo" />
+                            Redeploy
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          className="primary"
+                          onClick={() => go("import")}
+                        >
+                          Choose repository <Icon name="arrow" />
+                        </button>
+                      )}
+                      <button
+                        className="plain push"
+                        aria-label="Toggle animation"
+                        aria-pressed={paused}
+                        title={paused ? "Play animation" : "Pause animation"}
+                        onClick={() => setPaused((v) => !v)}
+                      >
+                        <Icon name={paused ? "play" : "pause"} />
+                      </button>
+                    </div>
+                  </section>
+                </div>
+                <div className="bottom">
+                  {projects}
+                  <section className="section">
+                    <div className="row spread secthead">
+                      <h2>Recent deployments</h2>
+                      <button
+                        className="plain"
+                        onClick={() => go("deployments")}
+                      >
+                        View all <Icon name="arrow" />
+                      </button>
+                    </div>
+                    {history(s.runs.slice(0, 4))}
+                  </section>
+                </div>
+              </>
+            )}
           </>
         )}
+        <footer className="row spread">
+          <span>Local demo · Simulated data</span>
+          <button className="plain" onClick={() => setWorkspace(true)}>
+            Demo settings <Icon name="down" />
+          </button>
+        </footer>
       </main>
-      <footer>
-        <span>DeployDock</span>
-        <button onClick={() => go("dashboard")}>Projects</button>
-        <button onClick={() => go("usage")}>Usage</button>
-      </footer>
+      {workspace && (
+        <WorkspaceDialog close={() => setWorkspace(false)} login={auth.login} />
+      )}
       {palette && (
         <Palette
           close={() => {
@@ -525,7 +700,9 @@ function App() {
           term={term}
           search={U}
           items={[
-            ["Projects", "dashboard"],
+            ["Overview", "dashboard"],
+            ["Projects", "projects"],
+            ["Deployments", "deployments"],
             ["Import repository", "import"],
             ["Usage", "usage"],
             ["Landing", "landing"],

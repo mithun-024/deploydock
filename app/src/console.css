@@ -1,0 +1,300 @@
+/* Adapt reference primitives to existing detail routes and forms. */
+body {
+  min-height: 100vh;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+.brand {
+  color: #f3f4f7;
+  padding: 0;
+  white-space: nowrap;
+}
+.brand img {
+  width: 33px;
+  height: 32px;
+}
+.releaseMeta {
+  margin-top: 16px;
+}
+.status.idle {
+  color: var(--muted);
+}
+.item .status {
+  flex: none;
+}
+.item .sub {
+  flex: none;
+}
+.item .name {
+  min-width: 0;
+}
+main > h1 {
+  margin: 26px 0 20px;
+}
+main > button:first-child {
+  margin-top: 30px;
+}
+main > small:first-child {
+  margin-top: 32px;
+}
+main > nav {
+  height: 48px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+  gap: 14px;
+}
+main > nav button {
+  height: auto;
+  padding: 8px 12px;
+}
+.feature,
+.landing {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  padding: 30px;
+  gap: 20px;
+  background: #0e1119;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin: 24px 0;
+}
+.feature h2 {
+  font-size: 32px;
+  margin: 12px 0;
+}
+.feature p {
+  margin-bottom: 18px;
+}
+.signal {
+  width: 100%;
+  height: auto;
+  max-height: 240px;
+}
+.plane {
+  stroke: #526d91;
+  fill: #192330;
+  stroke-width: 1.1;
+}
+.plane.lit {
+  stroke: var(--tone, #94bfff);
+  fill: #1b304b;
+}
+.mesh {
+  fill: none;
+  opacity: 0.55;
+  stroke-width: 0.7;
+}
+.trace,
+.packet,
+.scan {
+  fill: none;
+  stroke: #537098;
+}
+.landing {
+  display: block;
+  min-height: 360px;
+}
+.landing .signal {
+  float: right;
+  width: 50%;
+  margin-top: -130px;
+}
+.landing p {
+  margin: 14px 0;
+}
+.landing input[type="range"] {
+  width: min(100%, 360px);
+}
+.importLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 5vw;
+  align-items: start;
+  margin: 24px 0;
+}
+.importLayout form,
+.config {
+  padding: 26px;
+  background: #101115;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  min-width: 0;
+}
+.config .signal {
+  height: 135px;
+}
+.config dl {
+  margin: 0;
+}
+.config dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.config dt {
+  color: var(--muted);
+}
+.config dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font: 12px monospace;
+}
+details {
+  margin: 16px 0;
+}
+summary {
+  cursor: pointer;
+  color: #bfc4cf;
+}
+details p {
+  margin: 10px 0;
+}
+.runArtwork {
+  float: right;
+  width: min(32%, 320px);
+  margin-top: -90px;
+  pointer-events: none;
+}
+.pipeline {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin: 22px 0;
+}
+.pipeline details {
+  border-top: 3px solid #35373d;
+  padding: 8px 4px;
+  font-size: 13px;
+}
+.pipeline .done,
+.pipeline .now {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.pipeline summary {
+  color: inherit;
+}
+.tools {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tools input {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+.actions,
+.workspaceActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+pre {
+  min-height: 145px;
+  max-height: 320px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.mono,
+code {
+  font-family: Consolas, monospace;
+}
+.usageNote {
+  margin: 18px 0;
+}
+main > section:not(.section) {
+  margin-top: 24px;
+}
+main > h2 {
+  margin: 24px 0 12px;
+}
+.compare > div {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.compare article {
+  min-width: 0;
+  max-width: 100%;
+}
+dialog > [data-command] {
+  display: flex;
+  width: 100%;
+  margin: 3px 0;
+  justify-content: space-between;
+}
+dialog h2 {
+  margin-bottom: 16px;
+}
+aside[role="alert"],
+.toast {
+  background: #191b20;
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 8px;
+  margin-top: 16px;
+}
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  max-width: 90vw;
+}
+@media (max-width: 820px) {
+  .feature,
+  .importLayout {
+    grid-template-columns: 1fr;
+  }
+  .landing .signal {
+    float: none;
+    width: 100%;
+    margin: 0;
+  }
+  .runArtwork {
+    float: none;
+    width: 100%;
+    margin: 0;
+    height: 100px;
+  }
+  .runArtwork .signal {
+    height: 100%;
+  }
+  .pipeline {
+    grid-template-columns: 1fr;
+  }
+  .pipeline details {
+    margin: 0;
+  }
+  .heading h1 {
+    font-size: 32px;
+  }
+  .item .time {
+    font-size: 11px;
+  }
+  .importLayout form,
+  .config {
+    padding: 20px;
+  }
+  .tools input {
+    max-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

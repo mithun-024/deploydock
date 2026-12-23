@@ -21,3 +21,5 @@
 - The console uses horizontal navigation, ruled project rows and a five-layer wireframe drawing. The design references were Siteinspire's typographic and grid collections and its Superlogical feature.
 
 - Use an actual screenshot of the reviewed fixture for local project previews. Match the diagram highlight to the simulated deployment stage, support reduced motion, and keep the local demo indicator visible across routes.
+
+- Treat deploydock-reference.html as the definitive frontend design. Reuse its CSS and canvas terrain logic while preserving existing API-backed project and release behavior. Keep reference sample records out of application state.

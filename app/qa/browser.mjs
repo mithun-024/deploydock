@@ -31,7 +31,7 @@ try {
       ).toBeVisible(),
     );
   await p.screenshot({ path: out + "/empty.png" });
-  await btn("＋ Import repository").click();
+  await btn("Import repository").click();
   await btn("Review configuration →").click();
   await btn("Deploy locally →").click();
   await p.waitForURL("**/#run/*");
@@ -51,7 +51,7 @@ try {
   await btn("Roll back to this release").click();
   await p.reload();
   await expect(btn("Roll back to this release")).toHaveCount(0);
-  await btn("Projects").last().click();
+  await btn("Overview").click();
   for (const [label, width] of [
     ["desktop", 1440],
     ["laptop", 1100],

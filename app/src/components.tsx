@@ -339,3 +339,46 @@ export function Compare({ runs }: { runs: Run[] }) {
     </details>
   );
 }
+
+export function WorkspaceDialog({
+  close,
+  login,
+}: {
+  close: () => void;
+  login: string | null;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  return (
+    <dialog ref={ref} onCancel={close} aria-label="Workspace options">
+      <div className="row spread">
+        <h2>Local workspace</h2>
+        <button className="plain" onClick={close} aria-label="Close">
+          ×
+        </button>
+      </div>
+      <p>Projects and deployments are simulated, with history saved locally.</p>
+      {login && <p>Signed in as {login}</p>}
+      <div className="row workspaceActions">
+        <button
+          onClick={() => {
+            go("dashboard");
+            close();
+          }}
+        >
+          Overview
+        </button>
+        <button
+          onClick={() => {
+            go("landing");
+            close();
+          }}
+        >
+          Launch page
+        </button>
+      </div>
+    </dialog>
+  );
+}

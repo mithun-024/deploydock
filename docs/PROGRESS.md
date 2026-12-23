@@ -72,3 +72,7 @@ Implemented the local release workflow, authenticated identity integration (opti
 ## Phase 2.1 · Visual refinement
 
 The console uses a 1344px maximum width, locally hosted Geist fonts, animated release artwork, fixture previews and a two-column import summary. Before/after browser captures under .local/phase21 cover empty and populated dashboards, grid, import and deployment at four widths. QA exposed mobile and tablet header overflow; both were corrected. Production build, release/IAM tests, fixture integration, shell syntax, fixture browser probe and local console workflow passed.
+
+## Reference frontend integration
+
+Ported deploydock-reference.html into the React console using its CSS, terrain canvas drawing, horizontal tabs, project list/grid and deployment history. All records still come from the local API and persisted state. Production build, release/IAM tests, fixture integration and Chromium console workflow passed.
