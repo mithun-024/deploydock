@@ -6,7 +6,10 @@
     "test": "node tests/releases.test.js && node tests/iam.test.js",
     "dock": "node engine/cli.js",
     "integration": "npm --prefix fixture run build && node tests/integration.js",
-    "probe": "npm --prefix fixture run build && node tests/browser.js"
+    "probe": "npm --prefix fixture run build && node tests/browser.js",
+    "dev": "npm run build && node local/server.js",
+    "build": "npm --prefix app run build",
+    "prebuild": "npm --prefix app ci --no-audit --no-fund"
   },
   "dependencies": {
     "@aws-sdk/client-cloudfront": "^3.800.0",
