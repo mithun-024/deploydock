@@ -19,3 +19,5 @@
 
 - Serve the local React console and server-sent events from one loopback origin. Simulate the five stages for a pinned, owner-trusted fixture. Preserve the production engine, IAM and Terraform state. Display local release selection separately from cloud verification.
 - The console uses horizontal navigation, ruled project rows and a five-layer wireframe drawing. The design references were Siteinspire's typographic and grid collections and its Superlogical feature.
+
+- Use an actual screenshot of the reviewed fixture for local project previews. Match the diagram highlight to the simulated deployment stage, support reduced motion, and keep the local demo indicator visible across routes.

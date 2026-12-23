@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { Signal } from "./Signal";
 import type { Project, Run } from "./api";
 const go = (s: string) => (location.hash = s);
 export function Palette({
@@ -17,7 +18,33 @@ export function Palette({
     ref.current?.showModal();
   }, []);
   return (
-    <dialog ref={ref} onCancel={close}>
+    <dialog
+      onKeyDown={(e) => {
+        if (!["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) return;
+        const choices = Array.from(
+          e.currentTarget.querySelectorAll<HTMLButtonElement>("[data-command]"),
+        );
+        if (!choices.length) return;
+        if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
+          e.preventDefault();
+          choices[0].click();
+          return;
+        }
+        if (e.key === "Enter") return;
+        e.preventDefault();
+        const index = choices.indexOf(
+          document.activeElement as HTMLButtonElement,
+        );
+        choices[
+          (index + (e.key === "ArrowDown" ? 1 : -1) + choices.length) %
+            choices.length
+        ].focus();
+      }}
+      aria-label="Workspace commands"
+      ref={ref}
+      onCancel={close}
+    >
+      <h2>Jump to…</h2>
       <input
         autoFocus
         placeholder="Find project or command…"
@@ -29,6 +56,7 @@ export function Palette({
         .filter(([n]) => n.toLowerCase().includes(term.toLowerCase()))
         .map(([n, url]) => (
           <button
+            data-command
             key={url}
             onClick={() => {
               go(url);
@@ -172,78 +200,106 @@ export function Import({
     <>
       <button onClick={() => go("dashboard")}>← Projects</button>
       <h1>{review ? "Review deployment" : "Import repository"}</h1>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (review)
-            void submit(
-              name,
-              url,
-              env
-                .split(",")
-                .map((k) => k.trim())
-                .filter(Boolean),
-            );
-          else R(true);
-        }}
-      >
-        <small>TRUSTED GITHUB SOURCE</small>
-        <label>
-          Repository
-          <select
-            disabled={review}
-            onChange={() => U("https://github.com/" + repo)}
-          >
-            <option>{repo}</option>
-          </select>
-        </label>
-        <label>
-          Public repository URL
-          <input
-            required
-            readOnly={review}
-            value={url}
-            onChange={(e) => U(e.target.value)}
-          />
-        </label>
-        <label>
-          Project name
-          <input
-            pattern="[-a-z0-9]{1,48}"
-            required
-            readOnly={review}
-            value={name}
-            onChange={(e) => N(e.target.value)}
-          />
-        </label>
-        <label>
-          Branch
-          <select disabled={review}>
-            <option>main</option>
-          </select>
-        </label>
-        <details open={review}>
-          <summary>Build configuration · React / Vite</summary>
-          <p>Reviewed fixture · root ./ · npm run build → dist/</p>
+      <div className="importLayout">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (review)
+              void submit(
+                name,
+                url,
+                env
+                  .split(",")
+                  .map((k) => k.trim())
+                  .filter(Boolean),
+              );
+            else R(true);
+          }}
+        >
+          <h2>Repository settings</h2>
           <label>
-            Environment names only (comma separated)
+            Repository
+            <select
+              disabled={review}
+              onChange={() => U("https://github.com/" + repo)}
+            >
+              <option>{repo}</option>
+            </select>
+          </label>
+          <label>
+            Public repository URL
             <input
-              pattern="([A-Z_][A-Z0-9_]{0,63}(, *[A-Z_][A-Z0-9_]{0,63})*)?"
+              required
               readOnly={review}
-              value={env}
-              onChange={(e) => V(e.target.value)}
+              value={url}
+              onChange={(e) => U(e.target.value)}
             />
           </label>
-        </details>
-        {review && (
-          <button type="button" onClick={() => R(false)}>
-            Edit
+          <label>
+            Project name
+            <input
+              pattern="[-a-z0-9]{1,48}"
+              required
+              readOnly={review}
+              value={name}
+              onChange={(e) => N(e.target.value)}
+            />
+          </label>
+          <label>
+            Branch
+            <select disabled={review}>
+              <option>main</option>
+            </select>
+          </label>
+          <details open={review}>
+            <summary>Build configuration · React / Vite</summary>
+            <p>Reviewed fixture · root ./ · npm run build → dist/</p>
+            <label>
+              Environment names only (comma separated)
+              <input
+                pattern="([A-Z_][A-Z0-9_]{0,63}(, *[A-Z_][A-Z0-9_]{0,63})*)?"
+                readOnly={review}
+                value={env}
+                onChange={(e) => V(e.target.value)}
+              />
+            </label>
+          </details>
+          {review && (
+            <button type="button" onClick={() => R(false)}>
+              Edit
+            </button>
+          )}{" "}
+          <button disabled={busy} className="primary">
+            {review ? "Deploy locally" : "Review configuration"} →
           </button>
-        )}{" "}
-        <button disabled={busy} className="primary">
-          {review ? "Deploy locally" : "Review configuration"} →
-        </button>
-      </form>
+        </form>
+        <aside className="config">
+          <small>Deployment summary</small>
+          <h2>{name || "Untitled project"}</h2>
+          <Signal step={review ? 2 : 0} />
+          <dl>
+            {[
+              ["Framework", "ϟ  React / Vite"],
+              ["Repository", url.replace("https://github.com/", "") || "—"],
+              ["Branch", "main"],
+              ["Root directory", "./"],
+              ["Build", "npm run build"],
+              ["Output", "dist/"],
+              [
+                "Environment",
+                env.split(",").filter((k) => k.trim()).length +
+                  " variable names",
+              ],
+              ["Destination", "Local workspace"],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </aside>
+      </div>
     </>
   );
 }

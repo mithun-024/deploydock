@@ -3,7 +3,10 @@ import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { request, type State, type Run, type Project } from "./api";
 import { Signal } from "./Signal";
+import "@fontsource-variable/geist/index.css";
+import "@fontsource-variable/geist-mono/index.css";
 import "./style.css";
+import "./refinement.css";
 const stages = ["Source", "Build", "Validate", "Publish", "Live"],
   go = (path: string) => (location.hash = path);
 const date = (n: number) =>
@@ -125,7 +128,7 @@ function App() {
       live = runs.find((r) => r.id === p.live);
     return (
       <>
-        <small>PROJECT WORKSPACE</small>
+        <small>Project</small>
         <h1>{p.name}</h1>
         <nav>
           {["Overview", "Deployments", "Logs", "Settings"].map((t) => (
@@ -151,7 +154,7 @@ function App() {
             {tab === "Overview" && (
               <div className="feature">
                 <div>
-                  <small>LOCAL PRODUCTION</small>
+                  <small>Local production</small>
                   <h2>
                     {live
                       ? "Release " + live.id.slice(0, 8)
@@ -189,18 +192,35 @@ function App() {
           <option value="dashboard">Local workspace</option>
           <option value="landing">Launch page</option>
         </select>
-        <nav className="toplinks">
-          <button onClick={() => go("dashboard")}>Projects</button>
-          <button onClick={() => go("usage")}>Usage</button>
+        <nav className="toplinks" aria-label="Workspace navigation">
+          <button
+            aria-current={
+              ["dashboard", "import", "project", "run"].includes(page)
+                ? "page"
+                : undefined
+            }
+            onClick={() => go("dashboard")}
+          >
+            Projects
+          </button>
+          <button
+            aria-current={page === "usage" ? "page" : undefined}
+            onClick={() => go("usage")}
+          >
+            Usage
+          </button>
         </nav>
-        <button className="keys" onClick={() => K(true)}>
-          Search <kbd>⌘ K</kbd>
+        <button
+          title="Search projects and commands (Ctrl or ⌘ + K)"
+          className="keys"
+          onClick={() => K(true)}
+        >
+          ⌕ Search workspace <kbd>⌘ K</kbd>
         </button>
       </header>
-      <main>
+      <main key={route}>
         <div className="rail">
-          <span>WORKSPACE / {page.toUpperCase()}</span>
-          <span className="local">● LOCAL DEMO</span>
+          <span className="local">● Local demo</span>
         </div>
         {err && (
           <aside role="alert">
@@ -275,6 +295,12 @@ function App() {
               main / {r.commit.slice(0, 7)} ·{" "}
               {Math.floor(((r.end ?? Date.now()) - r.start) / 1000)}s
             </code>
+            <div className="runArtwork">
+              <Signal
+                step={Math.min(r.stage, 4)}
+                failed={r.status === "Failed"}
+              />
+            </div>
             <div className="pipeline">
               {stages.map((t, i) => (
                 <details
@@ -375,7 +401,6 @@ function App() {
           <>
             <div className="title">
               <div>
-                <small>PERSONAL WORKSPACE</small>
                 <h1>Project overview</h1>
               </div>
               <button className="primary" onClick={() => go("import")}>
@@ -385,16 +410,15 @@ function App() {
             <div className="feature">
               <div>
                 <small>
-                  <i className="square" /> RELEASE CHANNEL
+                  <i className="square" /> Release channel
                 </small>
                 <h2>
-                  {s.projects.find((p) => p.live)?.name ||
-                    "Local deployment lab"}
+                  {s.projects.find((p) => p.live)?.name || "Your first release"}
                 </h2>
                 <p>
                   {s.projects.some((p) => p.live)
                     ? "Current local release · main"
-                    : "Explore a deployment from source to release."}
+                    : "Import a repository to follow a commit through build, validation, and release."}
                 </p>
                 <button
                   onClick={() =>
@@ -405,7 +429,7 @@ function App() {
                 >
                   {s.projects.some((p) => p.live)
                     ? "Inspect release"
-                    : "Configure first release"}{" "}
+                    : "Set up a project"}{" "}
                   ↗
                 </button>
               </div>
@@ -423,9 +447,22 @@ function App() {
                     value={q}
                     onChange={(e) => Q(e.target.value)}
                   />
-                  <button onClick={() => G(!grid)}>
-                    {grid ? "List" : "Grid"}
-                  </button>
+                  <div
+                    className="segmented"
+                    role="group"
+                    aria-label="Project view"
+                  >
+                    {["List", "Grid"].map((view) => (
+                      <button
+                        key={view}
+                        title={view + " view"}
+                        aria-pressed={grid === (view === "Grid")}
+                        onClick={() => G(view === "Grid")}
+                      >
+                        {view}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
               <div className={grid ? "grid" : "list"}>
@@ -439,7 +476,11 @@ function App() {
                         className="row"
                         onClick={() => project(p)}
                       >
-                        <span className="tile">◩</span>
+                        <img
+                          className="projectPreview"
+                          src="/fixture-preview.jpg"
+                          alt="Local preview of the reviewed test site"
+                        />
                         <span>
                           <strong>{p.name}</strong>
                           <small>main · {s.commit.slice(0, 7)}</small>
@@ -474,7 +515,6 @@ function App() {
         <span>DeployDock</span>
         <button onClick={() => go("dashboard")}>Projects</button>
         <button onClick={() => go("usage")}>Usage</button>
-        <small>LOCAL ADAPTER</small>
       </footer>
       {palette && (
         <Palette

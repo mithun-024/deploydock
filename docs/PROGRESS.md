@@ -68,3 +68,7 @@ The account-specific teardown file .local/day1-permissions/teardown-day1.json no
 ## Phase 2 · Local product workspace
 
 Implemented the local release workflow, authenticated identity integration (optional), persistent simulation records, project dashboard and searchable streaming log inspector. TypeScript, Vite, existing release/IAM tests and fixture integration passed. Chromium exercised successful and failed runs, redeployment, persisted rollback, keyboard search and four viewport sizes. OAuth with a registered application is pending live verification. Next cloud checkpoint remains AWS Support verification, followed by a fresh plan against the nine existing resources and real HTTPS deployment testing.
+
+## Phase 2.1 · Visual refinement
+
+The console uses a 1344px maximum width, locally hosted Geist fonts, animated release artwork, fixture previews and a two-column import summary. Before/after browser captures under .local/phase21 cover empty and populated dashboards, grid, import and deployment at four widths. QA exposed mobile and tablet header overflow; both were corrected. Production build, release/IAM tests, fixture integration, shell syntax, fixture browser probe and local console workflow passed.
