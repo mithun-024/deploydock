@@ -102,3 +102,11 @@ A read-only live probe found both Day 1 releases and confirmed A active at https
 Added a signed push endpoint to the opt-in AWS workspace. It restricts deployment to the approved fixture repository, owner, main ref and server-reviewed SHA. It checks GitHub's current branch tip and persists per-SHA claims before starting CodeBuild. The existing dashboard streams the operation, and immutable manifests still drive release history and rollback.
 
 Focused webhook and AWS workspace tests, release/IAM regressions and production build passed. Live GitHub delivery is pending configuration of a public HTTPS route and repository webhook. No live build, infrastructure, IAM or frontend changes.
+
+## Phase 4 · Live GitHub webhook verified
+
+Used a temporary Cloudflare Quick Tunnel in front of a loopback proxy that forwarded only POST /api/github/webhook. Public dashboard, workspace GET/POST, event stream and auth probes returned 404. An unsigned webhook POST returned 401. GitHub's signed ping returned 200, and the approved owner push b70ed53c5865da113372d78f1171729e321cb7c0 to main returned 202.
+
+CodeBuild count increased from two to three. The single new build succeeded for the approved SHA and published release 0f2754db60ce48b7b190673e1d98f179. A signed replay with a new delivery ID returned 200 duplicate and started no build. GitHub's own redelivery API was unavailable to the existing CLI scope. Chromium verified the SHA, branch, Ready status and HTTPS verification in the dashboard. The public CloudFront title matched the new revision.
+
+Rolled back through the dashboard and verified original release 844cbe2138bf41af9a87486b5c2a7e69 at https://d1g47dxdwad7uy.cloudfront.net/. The fixture repository main retains the reviewed webhook demo revision. Disabled the temporary GitHub hook, stopped the tunnel and deleted the temporary secret file. Retained the private per-SHA journal and live release history. All ten tests and the fixture build passed. No AWS infrastructure, IAM or frontend changes.

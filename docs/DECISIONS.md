@@ -31,3 +31,5 @@
 - Use the existing loopback console as an opt-in AWS operator UI with the named deploydock profile. Reuse the CLI's publish and verification logic. The trusted repository and revisions are enforced server-side. Keep the local demo independent and use S3 manifests for successful AWS release history.
 
 - Admit GitHub pushes only after raw HMAC verification and an owner, main and reviewed revision check. Persist each accepted SHA before starting AWS work and never retry an uncertain claim automatically. Keep ingress to the webhook path only.
+
+- The live webhook demonstration used an isolated POST-only ingress. Disable the temporary hook and close the tunnel after verification. Leave the original release active and preserve the push journal so previously accepted revisions cannot trigger duplicate builds.
