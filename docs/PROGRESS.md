@@ -77,6 +77,12 @@ The console uses a 1344px maximum width, locally hosted Geist fonts, animated re
 
 Ported deploydock-reference.html into the React console using its CSS, terrain canvas drawing, horizontal tabs, project list/grid and deployment history. All records still come from the local API and persisted state. Production build, release/IAM tests, fixture integration and Chromium console workflow passed.
 
+## Day 1 resume · 2026-12-29
+
+Owner reported AWS Support granted CloudFront verification. Confirmed nine managed instances remain in local state and public fixture main still points to reviewed revision ad57dc1b9130207a62043a2270db7e88facb4d8d. The deploydock STS check failed because its login session expired. The saved teardown policy has zero Access Analyzer findings, but live attachment and effective permissions remain unverified. No fresh plan, cloud changes, deployments or billing results were produced.
+
+The owner completed AWS login and STS verified deploydock-dev in us-east-1. A fresh private plan in .local/day1-plan.vOZ9jt passed formatting and validation and proposes only the CloudFront distribution and its private S3 origin policy. All nine existing resources are no-ops. IAM denied attachment listing and permission simulation. Free Tier and Cost Explorer reads also returned access denied. Apply is pending confirmation of the teardown grant, with no new resources, builds, or live test results.
+
 ## Day 1 AWS integration complete · 2026-12-29
 
 Owner confirmed the teardown policy attachment and elected to monitor billing in the administrator console. The reviewed plan applied in us-east-1 with two additions, zero changes and zero deletions. All nine pre-existing resources were preserved.
@@ -90,3 +96,9 @@ Local release and IAM tests, fixture integration, build script syntax and Chromi
 Added opt-in AWS mode to the existing loopback console. The dashboard and CLI share the deployment engine. AWS mode is pinned to the reviewed test repository and initial commit. It reads reviewed release history and the active CloudFront router, serializes deploy and rollback, and streams actual CodeBuild phase events with AWS log links when available. Raw CloudWatch log reads remain outside the current operator grant.
 
 A read-only live probe found both Day 1 releases and confirmed A active at https://d1g47dxdwad7uy.cloudfront.net. Target checks, pinned deploy and rollback were tested with a substituted AWS adapter. Production build, release/IAM tests, integration and demo Chromium workflow passed. No new live build or rollback was started for Phase 3 validation. No AWS infrastructure or IAM changes were made.
+
+## Phase 4 · GitHub push integration
+
+Added a signed push endpoint to the opt-in AWS workspace. It restricts deployment to the approved fixture repository, owner, main ref and server-reviewed SHA. It checks GitHub's current branch tip and persists per-SHA claims before starting CodeBuild. The existing dashboard streams the operation, and immutable manifests still drive release history and rollback.
+
+Focused webhook and AWS workspace tests, release/IAM regressions and production build passed. Live GitHub delivery is pending configuration of a public HTTPS route and repository webhook. No live build, infrastructure, IAM or frontend changes.

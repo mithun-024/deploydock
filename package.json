@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/releases.test.js && node tests/iam.test.js",
+    "test": "node --test tests/*.test.js",
     "dock": "node engine/cli.js",
     "integration": "npm --prefix fixture run build && node tests/integration.js",
     "probe": "npm --prefix fixture run build && node tests/browser.js",

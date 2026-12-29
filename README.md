@@ -88,3 +88,12 @@ Run `npm run build` for TypeScript and Vite. Run `node app/qa/browser.mjs` after
 From the project root, run `AWS_PROFILE=deploydock DEPLOYDOCK_MODE=aws npm run dev` and open http://127.0.0.1:4173. Use the existing IAM operator session. AWS mode is an opt-in loopback operator tool. Keep only one active publisher and avoid running CLI deploys alongside the dashboard. If GitHub OAuth is configured, mutations also require the repository owner's GitHub session.
 
 The AWS workspace lists reviewed manifests from S3 and reads the current CloudFront router. Deploy pins the reviewed main revision, and rollback targets a reviewed release already recorded in S3. Successful releases persist in S3. The dashboard streams CodeBuild phase events for operations started in the current server process and links to the AWS log console when available. Full CloudWatch output requires separate log access. Plain `npm run dev` continues to use the local demo.
+
+### Phase 4 · GitHub push deployment
+
+- Use an existing public HTTPS reverse proxy and forward only POST /api/github/webhook to the server on 127.0.0.1:4173. Set the upstream Host to 127.0.0.1:4173 and preserve the raw request body and GitHub headers. Keep the dashboard and its other API paths private. The Day 1 CloudFront site serves release files and is not the webhook endpoint.
+- In mithun-024/deploydock-test-app, create a repository webhook with that public URL, application/json, SSL verification enabled, and push events only. Set a strong shared secret. Supply the same value privately to the server as DEPLOYDOCK_WEBHOOK_SECRET, never in frontend configuration or Git.
+- Start the Phase 3 AWS workspace with DEPLOYDOCK_APPROVED_PUSH_SHAS set server-side to a space-separated list of reviewed full SHAs. Only an owner push to main whose SHA matches the current GitHub branch can deploy. Deployments already recorded as releases or accepted by the webhook are skipped.
+- Run one publisher. A busy or unavailable AWS workspace responds with 503 before accepting new work. Redeliver it from GitHub after the workspace is ready. Keep .local/github-push private and persistent. An accepted SHA stays claimed even after a failure or restart, so inspect the AWS result before any manual retry. The existing manual deployment and rollback workflows are unchanged.
+
+See GitHub's [webhook signature validation guide](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries).

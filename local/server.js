@@ -1,3 +1,4 @@
+import { githubPushHandler, pushJournal } from "./github-push.js";
 import { github, githubUser } from "./github.js";
 import http from "node:http";
 import fs from "node:fs";
@@ -16,11 +17,21 @@ if (
     "AWS mode requires AWS_PROFILE=deploydock with no ambient AWS keys.",
   );
 }
-const awsSnapshot = cloud
-  ? (await import("./aws-workspace.js")).createAwsWorkspace()
-  : null;
 const root = fileURLToPath(new URL("../", import.meta.url)),
   dist = path.join(root, "app/dist");
+const secret = process.env.DEPLOYDOCK_WEBHOOK_SECRET;
+const journal =
+  cloud && secret
+    ? pushJournal(
+        path.join(root, ".local/github-push"),
+        process.env.DEPLOYDOCK_APPROVED_PUSH_SHAS || "",
+      )
+    : null;
+const awsSnapshot = cloud
+  ? (await import("./aws-workspace.js")).createAwsWorkspace(undefined, journal)
+  : null;
+const webhook =
+  journal && githubPushHandler({ secret, journal, deploy: awsSnapshot.push });
 const dir =
     process.env.DEPLOYDOCK_DEMO_DIR || path.join(root, ".local/console"),
   file = path.join(dir, "demo.json");
@@ -53,6 +64,10 @@ const server = http.createServer(async (req, res) => {
   try {
     if (req.headers.host !== "127.0.0.1:" + port)
       return json(403, { error: "Use the loopback address." });
+    if (req.url === "/api/github/webhook") {
+      if (!webhook) return json(404, { error: "Webhook unavailable." });
+      return await webhook(req, json);
+    }
     if (req.url.startsWith("/auth/")) return await github(req, res, origin);
     if (req.url === "/api/events" && req.method === "GET") {
       res.writeHead(200, {

@@ -24,6 +24,10 @@
 
 - Treat deploydock-reference.html as the definitive frontend design. Reuse its CSS and canvas terrain logic while preserving existing API-backed project and release behavior. Keep reference sample records out of application state.
 
+- Resume CloudFront provisioning from the nine existing resources. The reviewed plan adds only the distribution and origin bucket policy. Confirm the teardown grant before applying and use billing access approved by the account owner for actual usage.
+
 - Day 1 A → B → A passed against the live distribution. Keep the reviewed initial fixture revision active after the test. The B revision remains on a dedicated fixture branch so fixture main stays pinned. Billing monitoring remains with the account administrator.
 
 - Use the existing loopback console as an opt-in AWS operator UI with the named deploydock profile. Reuse the CLI's publish and verification logic. The trusted repository and revisions are enforced server-side. Keep the local demo independent and use S3 manifests for successful AWS release history.
+
+- Admit GitHub pushes only after raw HMAC verification and an owner, main and reviewed revision check. Persist each accepted SHA before starting AWS work and never retry an uncertain claim automatically. Keep ingress to the webhook path only.
