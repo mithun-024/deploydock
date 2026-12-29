@@ -76,3 +76,11 @@ The console uses a 1344px maximum width, locally hosted Geist fonts, animated re
 ## Reference frontend integration
 
 Ported deploydock-reference.html into the React console using its CSS, terrain canvas drawing, horizontal tabs, project list/grid and deployment history. All records still come from the local API and persisted state. Production build, release/IAM tests, fixture integration and Chromium console workflow passed.
+
+## Day 1 AWS integration complete · 2026-12-29
+
+Owner confirmed the teardown policy attachment and elected to monitor billing in the administrator console. The reviewed plan applied in us-east-1 with two additions, zero changes and zero deletions. All nine pre-existing resources were preserved.
+
+Public HTTPS: https://d1g47dxdwad7uy.cloudfront.net/. CodeBuild succeeded for A (ad57dc1, release 844cbe2138bf41af9a87486b5c2a7e69) and B (df02593, release 0159022003e44dbdac95819f9f426bf1). B is on the fixture repository's day1-rollback-b branch and changes its page title only. The CLI verified root HTML, the nested route and sampled JS/CSS hashes for A, B and the rollback to the original A release. Independent HTTPS requests confirmed both page titles. Direct anonymous S3 access to A's index returned HTTP 403. A remains live.
+
+Local release and IAM tests, fixture integration, build script syntax and Chromium fixture probe also passed. These local results are separate from the CloudFront checks above. No frontend changes, IAM expansion or billing reads were made.
