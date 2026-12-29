@@ -101,6 +101,8 @@ function App() {
       B(false);
     }
   }
+  const cloud = s?.mode === "aws";
+  const deploying = busy || s?.cloudBusy || !!s?.error;
   const [page, id, tab = "Overview"] = route.split("/"),
     p = s?.projects.find((p) => p.id === id),
     r = s?.runs.find((r) => r.id === id);
@@ -236,7 +238,10 @@ function App() {
         <small>Project</small>
         <h1>{p.name}</h1>
         <nav>
-          {["Overview", "Deployments", "Logs", "Settings"].map((t) => (
+          {(cloud
+            ? ["Overview", "Deployments", "Logs"]
+            : ["Overview", "Deployments", "Logs", "Settings"]
+          ).map((t) => (
             <button
               className={tab === t ? "selected" : ""}
               onClick={() => project(p, t)}
@@ -246,7 +251,7 @@ function App() {
             </button>
           ))}
         </nav>
-        {tab === "Settings" ? (
+        {tab === "Settings" && !cloud ? (
           <Settings key={p.id} p={p} repo={s!.repo} act={act} notify={T} />
         ) : tab === "Logs" ? (
           runs[0] ? (
@@ -259,14 +264,23 @@ function App() {
             {tab === "Overview" && (
               <div className="feature">
                 <div>
-                  <small>Local production</small>
+                  <small>
+                    {cloud ? "CloudFront production" : "Local production"}
+                  </small>
                   <h2>
                     {live
                       ? "Release " + live.id.slice(0, 8)
                       : "Awaiting first release"}
                   </h2>
                   <p>{s!.repo} · main</p>
-                  <button disabled={busy} onClick={() => deploy(p)}>
+                  {live?.url && (
+                    <p>
+                      <a href={live.url} target="_blank" rel="noreferrer">
+                        Open deployment ↗
+                      </a>
+                    </p>
+                  )}
+                  <button disabled={deploying} onClick={() => deploy(p)}>
                     Deploy revision ↗
                   </button>
                 </div>
@@ -329,6 +343,7 @@ function App() {
         </header>
       </div>
       <main className="wrap" key={route}>
+        {s?.error && <aside role="alert">{s.error}</aside>}
         {err && (
           <aside role="alert">
             {err} <button onClick={() => E("")}>Dismiss</button>
@@ -369,7 +384,7 @@ function App() {
               {auth.login || "GitHub sign-in"}
             </button>
           </section>
-        ) : page === "import" ? (
+        ) : page === "import" && !cloud ? (
           <Import
             repo={s.repo}
             busy={busy}
@@ -399,9 +414,16 @@ function App() {
             </h1>
             <Badge value={r.status} />{" "}
             <code>
-              main / {r.commit.slice(0, 7)} ·{" "}
+              {r.branch} / {r.commit.slice(0, 7)} ·{" "}
               {Math.floor(((r.end ?? Date.now()) - r.start) / 1000)}s
             </code>
+            {r.url && r.status === "Ready" && (
+              <p>
+                <a href={r.url} target="_blank" rel="noreferrer">
+                  Open CloudFront site ↗
+                </a>
+              </p>
+            )}
             <div className="runArtwork">
               <Signal
                 step={Math.min(r.stage, 4)}
@@ -433,37 +455,42 @@ function App() {
             {r.status !== "Running" && (
               <div className="actions">
                 <button
+                  disabled={deploying}
                   onClick={() =>
                     deploy(s.projects.find((p) => p.id === r.project)!)
                   }
                 >
                   Redeploy
                 </button>
-                <button
-                  onClick={() =>
-                    deploy(
-                      s.projects.find((p) => p.id === r.project)!,
-                      true,
-                    )
-                  }
-                >
-                  Simulate failure
-                </button>
+                {!cloud && (
+                  <button
+                    onClick={() =>
+                      deploy(
+                        s.projects.find((p) => p.id === r.project)!,
+                        true,
+                      )
+                    }
+                  >
+                    Simulate failure
+                  </button>
+                )}
                 {r.status === "Ready" &&
+                  !r.rollback &&
                   s.projects.find((p) => p.id === r.project)?.live !== r.id && (
                     <button
+                      disabled={deploying}
                       onClick={async () => {
                         if (
-                          confirm(
-                            "Switch local production to release " + r.id + "?",
-                          ) &&
-                          (await act({
-                            op: "rollback",
-                            project: r.project,
-                            release: r.id,
-                          }))
+                          !confirm("Switch production to release " + r.id + "?")
                         )
-                          T("Local production switched");
+                          return;
+                        const result = await act({
+                          op: "rollback",
+                          project: r.project,
+                          release: r.id,
+                        });
+                        if (result && cloud) go("run/" + result);
+                        else if (result) T("Local production switched");
                       }}
                     >
                       Roll back to this release
@@ -477,7 +504,9 @@ function App() {
             <div className="row heading spread">
               <div className="row">
                 <h1>Usage</h1>
-                <span className="tag">Local demo</span>
+                <span className="tag">
+                  {cloud ? "AWS · us-east-1" : "Local demo"}
+                </span>
               </div>
             </div>
             <div className="solo">
@@ -504,7 +533,12 @@ function App() {
                     <>
                       <div className="row spread">
                         {[
-                          ["Local deployments", recent.length],
+                          [
+                            cloud
+                              ? "Recorded releases and operations"
+                              : "Local deployments",
+                            recent.length,
+                          ],
                           [
                             "Success rate",
                             finished.length
@@ -517,13 +551,15 @@ function App() {
                               : "—",
                           ],
                           [
-                            "Simulation time",
-                            Math.round(
-                              finished.reduce(
-                                (n, r) => n + (r.end! - r.start),
-                                0,
-                              ) / 60000,
-                            ) + "m",
+                            cloud ? "Billed build time" : "Simulation time",
+                            cloud
+                              ? "—"
+                              : Math.round(
+                                  finished.reduce(
+                                    (n, r) => n + (r.end! - r.start),
+                                    0,
+                                  ) / 60000,
+                                ) + "m",
                           ],
                         ].map(([label, value]) => (
                           <div key={label}>
@@ -563,8 +599,9 @@ function App() {
                 })()}
               </section>
               <p className="usageNote">
-                Simulated activity across this workspace. AWS build minutes,
-                storage and billing are unavailable in local mode.
+                {cloud
+                  ? "Release activity only. Check actual AWS usage and billing in the administrator console."
+                  : "Simulated activity across this workspace. AWS usage is unavailable in local mode."}
               </p>
             </div>
           </>
@@ -579,9 +616,11 @@ function App() {
                       ? "Deployments"
                       : "Overview"}
                 </h1>
-                <span className="tag">Local demo</span>
+                <span className="tag">
+                  {cloud ? "AWS · us-east-1" : "Local demo"}
+                </span>
               </div>
-              {page !== "deployments" && (
+              {!cloud && page !== "deployments" && (
                 <button className="primary" onClick={() => go("import")}>
                   <Icon name="plus" />
                   Import repository
@@ -605,7 +644,11 @@ function App() {
                     <div>
                       <div className="row">
                         <span className="over">
-                          {live ? "Latest release" : "Local workspace"}
+                          {live
+                            ? "Latest release"
+                            : cloud
+                              ? "AWS workspace"
+                              : "Local workspace"}
                         </span>
                         {live && <Badge value={live.status} />}
                       </div>
@@ -614,8 +657,17 @@ function App() {
                       </h2>
                       <p>
                         {live?.message ||
-                          "Try a simulated deployment from import through rollback."}
+                          (cloud
+                            ? "Deploy the reviewed test repository to CloudFront."
+                            : "Try a simulated deployment from import through rollback.")}
                       </p>
+                      {live?.url && (
+                        <p>
+                          <a href={live.url} target="_blank" rel="noreferrer">
+                            Open CloudFront site ↗
+                          </a>
+                        </p>
+                      )}
                       {live && (
                         <div className="row mono releaseMeta">
                           <Icon name="branch" />
@@ -635,13 +687,21 @@ function App() {
                             View deployment
                           </button>
                           <button
-                            disabled={busy}
+                            disabled={deploying}
                             onClick={() => deploy(liveProject)}
                           >
                             <Icon name="redo" />
                             Redeploy
                           </button>
                         </>
+                      ) : cloud ? (
+                        <button
+                          className="primary"
+                          disabled={deploying}
+                          onClick={() => deploy(s.projects[0])}
+                        >
+                          Deploy reviewed revision <Icon name="arrow" />
+                        </button>
                       ) : (
                         <button
                           className="primary"
@@ -682,14 +742,22 @@ function App() {
           </>
         )}
         <footer className="row spread">
-          <span>Local demo · Simulated data</span>
+          <span>
+            {cloud
+              ? "AWS workspace · Live deployments"
+              : "Local demo · Simulated data"}
+          </span>
           <button className="plain" onClick={() => setWorkspace(true)}>
-            Demo settings <Icon name="down" />
+            {cloud ? "Workspace options" : "Demo settings"} <Icon name="down" />
           </button>
         </footer>
       </main>
       {workspace && (
-        <WorkspaceDialog close={() => setWorkspace(false)} login={auth.login} />
+        <WorkspaceDialog
+          cloud={cloud}
+          close={() => setWorkspace(false)}
+          login={auth.login}
+        />
       )}
       {palette && (
         <Palette
@@ -703,7 +771,7 @@ function App() {
             ["Overview", "dashboard"],
             ["Projects", "projects"],
             ["Deployments", "deployments"],
-            ["Import repository", "import"],
+            ...(cloud ? [] : [["Import repository", "import"]]),
             ["Usage", "usage"],
             ["Landing", "landing"],
             ...(s?.projects || []).map((p) => [p.name, "project/" + p.id]),

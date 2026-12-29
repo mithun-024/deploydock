@@ -15,6 +15,9 @@ export type Run = {
   commit: string;
   branch: string;
   message: string;
+  url?: string;
+  logUrl?: string;
+  rollback?: boolean;
 };
 export type State = {
   projects: Project[];
@@ -22,6 +25,9 @@ export type State = {
   repo: string;
   commit: string;
   id: string | null;
+  mode?: "local" | "aws";
+  error?: string | null;
+  cloudBusy?: boolean;
 };
 export async function request(action?: object): Promise<State> {
   const res = await fetch(

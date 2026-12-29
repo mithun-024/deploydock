@@ -82,3 +82,9 @@ Projects and simulation history persist in .local/console/demo.json. Use one ser
 GitHub identity is optional. Register a GitHub OAuth app with callback http://127.0.0.1:4173/auth/callback and supply GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET in the server environment. The callback exchanges the code server-side and issues an expiring local session. Sign-in identifies the visitor within this single-user demo. It grants no cloud permissions. Real multi-user isolation and cloud deployment integration remain future work.
 
 Run `npm run build` for TypeScript and Vite. Run `node app/qa/browser.mjs` after building for the Chromium workflow test. Set CHROME to a Chromium executable if Playwright's matching browser is unavailable. QA uses temporary state, captures screenshots under .local/phase2-shots, and exercises rollback without touching the user's projects.
+
+### Phase 3 · AWS dashboard
+
+From the project root, run `AWS_PROFILE=deploydock DEPLOYDOCK_MODE=aws npm run dev` and open http://127.0.0.1:4173. Use the existing IAM operator session. AWS mode is an opt-in loopback operator tool. Keep only one active publisher and avoid running CLI deploys alongside the dashboard. If GitHub OAuth is configured, mutations also require the repository owner's GitHub session.
+
+The AWS workspace lists reviewed manifests from S3 and reads the current CloudFront router. Deploy pins the reviewed main revision, and rollback targets a reviewed release already recorded in S3. Successful releases persist in S3. The dashboard streams CodeBuild phase events for operations started in the current server process and links to the AWS log console when available. Full CloudWatch output requires separate log access. Plain `npm run dev` continues to use the local demo.

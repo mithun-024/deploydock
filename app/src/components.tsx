@@ -86,7 +86,19 @@ export function Logs({ r, notify }: { r: Run; notify: (s: string) => void }) {
   }, [text, auto]);
   return (
     <>
-      <h2>Build output</h2>
+      <h2>{r.url ? "Deployment events" : "Build output"}</h2>
+      {r.url &&
+        (r.logUrl ? (
+          <p>
+            <a href={r.logUrl} target="_blank" rel="noreferrer">
+              Open build logs in AWS ↗
+            </a>
+          </p>
+        ) : (
+          <p>
+            Full build output is available in AWS with CloudWatch Logs access.
+          </p>
+        ))}
       <div className="tools">
         <input
           aria-label="Filter logs"
@@ -120,7 +132,12 @@ export function Logs({ r, notify }: { r: Run; notify: (s: string) => void }) {
         </button>
       </div>
       <pre ref={ref}>
-        {text || (q ? "No matching logs" : "Waiting for simulated output…")}
+        {text ||
+          (q
+            ? "No matching logs"
+            : r.url
+              ? "No deployment events recorded."
+              : "Waiting for simulated output…")}
       </pre>
     </>
   );
@@ -343,9 +360,11 @@ export function Compare({ runs }: { runs: Run[] }) {
 export function WorkspaceDialog({
   close,
   login,
+  cloud,
 }: {
   close: () => void;
   login: string | null;
+  cloud?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -354,12 +373,16 @@ export function WorkspaceDialog({
   return (
     <dialog ref={ref} onCancel={close} aria-label="Workspace options">
       <div className="row spread">
-        <h2>Local workspace</h2>
+        <h2>{cloud ? "AWS workspace" : "Local workspace"}</h2>
         <button className="plain" onClick={close} aria-label="Close">
           ×
         </button>
       </div>
-      <p>Projects and deployments are simulated, with history saved locally.</p>
+      <p>
+        {cloud
+          ? "Deployments use the reviewed test repository and the existing CloudFront distribution."
+          : "Projects and deployments are simulated, with history saved locally."}
+      </p>
       {login && <p>Signed in as {login}</p>}
       <div className="row workspaceActions">
         <button

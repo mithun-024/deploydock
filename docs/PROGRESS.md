@@ -84,3 +84,9 @@ Owner confirmed the teardown policy attachment and elected to monitor billing in
 Public HTTPS: https://d1g47dxdwad7uy.cloudfront.net/. CodeBuild succeeded for A (ad57dc1, release 844cbe2138bf41af9a87486b5c2a7e69) and B (df02593, release 0159022003e44dbdac95819f9f426bf1). B is on the fixture repository's day1-rollback-b branch and changes its page title only. The CLI verified root HTML, the nested route and sampled JS/CSS hashes for A, B and the rollback to the original A release. Independent HTTPS requests confirmed both page titles. Direct anonymous S3 access to A's index returned HTTP 403. A remains live.
 
 Local release and IAM tests, fixture integration, build script syntax and Chromium fixture probe also passed. These local results are separate from the CloudFront checks above. No frontend changes, IAM expansion or billing reads were made.
+
+## Phase 3 · AWS dashboard integration
+
+Added opt-in AWS mode to the existing loopback console. The dashboard and CLI share the deployment engine. AWS mode is pinned to the reviewed test repository and initial commit. It reads reviewed release history and the active CloudFront router, serializes deploy and rollback, and streams actual CodeBuild phase events with AWS log links when available. Raw CloudWatch log reads remain outside the current operator grant.
+
+A read-only live probe found both Day 1 releases and confirmed A active at https://d1g47dxdwad7uy.cloudfront.net. Target checks, pinned deploy and rollback were tested with a substituted AWS adapter. Production build, release/IAM tests, integration and demo Chromium workflow passed. No new live build or rollback was started for Phase 3 validation. No AWS infrastructure or IAM changes were made.

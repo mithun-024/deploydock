@@ -25,3 +25,5 @@
 - Treat deploydock-reference.html as the definitive frontend design. Reuse its CSS and canvas terrain logic while preserving existing API-backed project and release behavior. Keep reference sample records out of application state.
 
 - Day 1 A → B → A passed against the live distribution. Keep the reviewed initial fixture revision active after the test. The B revision remains on a dedicated fixture branch so fixture main stays pinned. Billing monitoring remains with the account administrator.
+
+- Use the existing loopback console as an opt-in AWS operator UI with the named deploydock profile. Reuse the CLI's publish and verification logic. The trusted repository and revisions are enforced server-side. Keep the local demo independent and use S3 manifests for successful AWS release history.
