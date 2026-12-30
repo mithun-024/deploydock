@@ -120,3 +120,7 @@ Reviewed the AWS operator and webhook authorization, exact SHA pinning, raw-body
 All ten tests, production build, fixture integration, shell syntax, Chromium fixture and console workflows passed. A browser check with AWS fixture data verified the mode label and that canceling deploy sends no request. Public HTTPS root and nested route still serve release A. No cloud builds, infrastructure, IAM or Terraform state changed.
 
 Saved inventory shows eleven resources supporting the existing stack and no idle compute outside the on-demand build project. Remaining cost drivers are CloudFront requests, transfer and function invocations, S3 requests and retained objects, CodeBuild runs, and CloudWatch log ingestion/storage. Staging expires in two days and logs in seven days. The deploydock login expired before live inventory reads. The account owner should confirm current usage and costs in the administrator console. CloudWatch output remains available only through the existing AWS console link for users with log access.
+
+## Phase 6 · Public documentation
+
+Rewrote the README around the implemented architecture, local and AWS setup, deployment lifecycle, authorization, verified live results, and teardown. Captured four optimized 1440px Chromium screenshots in isolated demo mode because the AWS session was unavailable. Production frontend build passed. No application or AWS changes.
