@@ -109,6 +109,13 @@ function App() {
   const project = (p: Project, t = "Overview") =>
     go("project/" + p.id + "/" + t);
   const deploy = async (p: Project, fail = false) => {
+    if (
+      cloud &&
+      !confirm(
+        "Start an AWS CodeBuild deployment to CloudFront for the reviewed fixture?",
+      )
+    )
+      return;
     const id = await act({ op: "deploy", project: p.id, fail });
     if (id) go("run/" + id);
   };
@@ -370,14 +377,14 @@ function App() {
             />
             <p>{stages[step]} · Interactive pipeline preview</p>
             <button className="primary" onClick={() => go("dashboard")}>
-              Open local workspace →
+              {cloud ? "Open AWS workspace →" : "Open local workspace →"}
             </button>{" "}
             <button
               onClick={() =>
                 auth.configured
                   ? location.assign("/auth/start")
                   : T(
-                      "To enable GitHub sign-in, configure the OAuth app on the local server. The demo workspace is available now.",
+                      "To enable GitHub sign-in, configure the OAuth app on the local server. This workspace remains accessible on loopback.",
                     )
               }
             >

@@ -1,14 +1,13 @@
 # DeployDock
 
-A personal deployment platform for trusted static sites and React/Vite projects. Day 1 implements the release engine and a Terraform stack for one public GitHub repository. The dashboard and GitHub automation are future milestones.
-
-**Status** — Local release tests and Terraform validation passed; a create-only plan is saved privately. Both public GitHub repositories are published. AWS deployment awaits account-plan and runtime/teardown prerequisites; live rollback is pending. See [progress](docs/PROGRESS.md).
+A personal deployment platform for trusted static sites and React/Vite projects. The MVP has a local demo and an opt-in AWS operator console. The test fixture is live on [CloudFront](https://d1g47dxdwad7uy.cloudfront.net/). CodeBuild deployment, HTTPS verification, dashboard rollback, and a signed GitHub push have been exercised on that stack. The demo webhook and temporary tunnel are disabled. See [progress](docs/PROGRESS.md).
 
 ## Run locally
 
-Use Node 22.12+ with npm. The release tests use Node built-ins. The test site has its own lockfile.
+Use Node 22.12+ with npm. Install the server and test dependencies from the root lockfile. The fixture and dashboard have separate lockfiles.
 
 ```sh
+npm ci
 npm test
 npm --prefix fixture ci
 npm run integration
@@ -63,7 +62,10 @@ Use two commits with visibly different content. Capture the URL and release IDs.
 
 ## Cleanup
 
-Stop builds and save anything needed first. Staging expires after two days. Published releases and history remain until explicitly removed. For full teardown, inspect the bucket name with terraform -chdir=infra output -json dock and confirm it belongs exclusively to this test. Empty that bucket in the S3 console, then review terraform -chdir=infra plan -destroy and run terraform -chdir=infra destroy. CloudFront deletion may take several minutes. Check Billing again after reporting catches up.
+For a demo shutdown, disable the repository webhook, stop the HTTPS tunnel and loopback server, and remove the temporary webhook secret. Retain the private push journal and Terraform state. Published releases and manifests remain in S3 for rollback. Terraform stages expire after two days and build logs after seven days.
+
+For authorized stack teardown only, stop new pushes and builds and wait for active operations to finish. Verify the `deploydock` operator and the scope of the teardown policy, including the actual CloudFront distribution and OAC. Back up state and any release data privately. Generate a fresh `terraform -chdir=infra plan -destroy` with the original input values, and check that it targets only the intended Day 1 stack. The nonempty bucket must be emptied explicitly before destruction. Confirm the exact bucket and use the console to remove its contents, including any versions or incomplete uploads if present. Review a fresh saved destroy plan after that and apply it only with authorization. CloudFront disablement and deletion can take several minutes. Recheck retained resources and charges in the administrator Billing console. Removing an IAM policy attachment is a separate administrator action after cleanup.
+
 
 [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Roadmap](docs/ROADMAP.md)
 
@@ -75,7 +77,7 @@ Then run sh scripts/plan-day1.sh. It uses the deploydock profile and the trusted
 
 ## Phase 2 local workspace
 
-From the project root run `npm run dev` and open http://127.0.0.1:4173. The command installs the console's pinned dependencies, type-checks, builds and starts the loopback server. Node 22.12+ is required. Use the wordmark to visit the landing page. Import the trusted fixture from the project index, review its fixed Vite configuration, and deploy locally. A completed run offers redeploy and simulated failure. Open an earlier successful run to switch local production back to it.
+From the project root run `npm ci`, then `npm run dev` and open http://127.0.0.1:4173. The command installs the console's pinned dependencies, type-checks, builds and starts the loopback server. Node 22.12+ is required. Use the wordmark to visit the landing page. Import the trusted fixture from the project index, review its fixed Vite configuration, and deploy locally. A completed run offers redeploy and simulated failure. Open an earlier successful run to switch local production back to it.
 
 Projects and simulation history persist in .local/console/demo.json. Use one server per state directory. The backend serves compiled assets and server-sent events, never runs imported commands, and accepts only the reviewed public fixture and main branch. Environment configuration stores names only. Local usage derives from recorded runs. No AWS account access is required.
 
@@ -94,6 +96,6 @@ The AWS workspace lists reviewed manifests from S3 and reads the current CloudFr
 - Use an existing public HTTPS reverse proxy and forward only POST /api/github/webhook to the server on 127.0.0.1:4173. Set the upstream Host to 127.0.0.1:4173 and preserve the raw request body and GitHub headers. Keep the dashboard and its other API paths private. The Day 1 CloudFront site serves release files and is not the webhook endpoint.
 - In mithun-024/deploydock-test-app, create a repository webhook with that public URL, application/json, SSL verification enabled, and push events only. Set a strong shared secret. Supply the same value privately to the server as DEPLOYDOCK_WEBHOOK_SECRET, never in frontend configuration or Git.
 - Start the Phase 3 AWS workspace with DEPLOYDOCK_APPROVED_PUSH_SHAS set server-side to a space-separated list of reviewed full SHAs. Only an owner push to main whose SHA matches the current GitHub branch can deploy. Deployments already recorded as releases or accepted by the webhook are skipped.
-- Run one publisher. A busy or unavailable AWS workspace responds with 503 before accepting new work. Redeliver it from GitHub after the workspace is ready. Keep .local/github-push private and persistent. An accepted SHA stays claimed even after a failure or restart, so inspect the AWS result before any manual retry. The existing manual deployment and rollback workflows are unchanged.
+- Run one publisher. A busy or unavailable AWS workspace responds with 503 before accepting new work. Redeliver it from GitHub after the workspace is ready. Keep .local/github-push private and persistent. An accepted SHA stays claimed even after a failure or restart, so inspect the AWS result before any manual retry. The existing manual deployment and rollback workflows are unchanged. Previously accepted releases remain visible when the webhook secret is removed, as long as the private journal is preserved.
 
 See GitHub's [webhook signature validation guide](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries).

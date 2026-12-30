@@ -20,18 +20,21 @@ if (
 const root = fileURLToPath(new URL("../", import.meta.url)),
   dist = path.join(root, "app/dist");
 const secret = process.env.DEPLOYDOCK_WEBHOOK_SECRET;
+const journalDir = path.join(root, ".local/github-push");
 const journal =
-  cloud && secret
+  cloud && (secret || fs.existsSync(journalDir))
     ? pushJournal(
-        path.join(root, ".local/github-push"),
-        process.env.DEPLOYDOCK_APPROVED_PUSH_SHAS || "",
+        journalDir,
+        secret ? process.env.DEPLOYDOCK_APPROVED_PUSH_SHAS || "" : "",
       )
     : null;
 const awsSnapshot = cloud
   ? (await import("./aws-workspace.js")).createAwsWorkspace(undefined, journal)
   : null;
 const webhook =
-  journal && githubPushHandler({ secret, journal, deploy: awsSnapshot.push });
+  secret &&
+  journal &&
+  githubPushHandler({ secret, journal, deploy: awsSnapshot.push });
 const dir =
     process.env.DEPLOYDOCK_DEMO_DIR || path.join(root, ".local/console"),
   file = path.join(dir, "demo.json");

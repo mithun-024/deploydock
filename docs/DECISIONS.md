@@ -33,3 +33,5 @@
 - Admit GitHub pushes only after raw HMAC verification and an owner, main and reviewed revision check. Persist each accepted SHA before starting AWS work and never retry an uncertain claim automatically. Keep ingress to the webhook path only.
 
 - The live webhook demonstration used an isolated POST-only ingress. Disable the temporary hook and close the tunnel after verification. Leave the original release active and preserve the push journal so previously accepted revisions cannot trigger duplicate builds.
+
+- AWS release history reads the private push journal even while the webhook is disabled. Manual AWS builds require dashboard confirmation. The demo continues to run without AWS access.

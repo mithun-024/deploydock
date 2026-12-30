@@ -110,3 +110,13 @@ Used a temporary Cloudflare Quick Tunnel in front of a loopback proxy that forwa
 CodeBuild count increased from two to three. The single new build succeeded for the approved SHA and published release 0f2754db60ce48b7b190673e1d98f179. A signed replay with a new delivery ID returned 200 duplicate and started no build. GitHub's own redelivery API was unavailable to the existing CLI scope. Chromium verified the SHA, branch, Ready status and HTTPS verification in the dashboard. The public CloudFront title matched the new revision.
 
 Rolled back through the dashboard and verified original release 844cbe2138bf41af9a87486b5c2a7e69 at https://d1g47dxdwad7uy.cloudfront.net/. The fixture repository main retains the reviewed webhook demo revision. Disabled the temporary GitHub hook, stopped the tunnel and deleted the temporary secret file. Retained the private per-SHA journal and live release history. All ten tests and the fixture build passed. No AWS infrastructure, IAM or frontend changes.
+
+## Phase 5 · MVP readiness review
+
+Scanned public repository mirrors and the local platform and fixture Git refs and reflogs for sensitive paths and common credential and Terraform state patterns. No matches. The saved Terraform state remains private, and Git ignores local records, state and environment files.
+
+Reviewed the AWS operator and webhook authorization, exact SHA pinning, raw-body HMAC validation, current-main check, persistent duplicate claims, immutable manifests, conditional S3 writes and ETag-protected router updates. Fixed AWS history disappearing when the webhook is disabled. Clarified the AWS landing action and added a confirmation before manual cloud deploys. Corrected README install, live status and teardown steps.
+
+All ten tests, production build, fixture integration, shell syntax, Chromium fixture and console workflows passed. A browser check with AWS fixture data verified the mode label and that canceling deploy sends no request. Public HTTPS root and nested route still serve release A. No cloud builds, infrastructure, IAM or Terraform state changed.
+
+Saved inventory shows eleven resources supporting the existing stack and no idle compute outside the on-demand build project. Remaining cost drivers are CloudFront requests, transfer and function invocations, S3 requests and retained objects, CodeBuild runs, and CloudWatch log ingestion/storage. Staging expires in two days and logs in seven days. The deploydock login expired before live inventory reads. The account owner should confirm current usage and costs in the administrator console. CloudWatch output remains available only through the existing AWS console link for users with log access.
